@@ -126,14 +126,17 @@ This keeps each chapter accurate and lets the user steer intent-heavy sections e
 context is baked into later chapters. When several docs are in scope, finish and review one document
 before starting the next.
 
-## Step 6 — Conventions for the Glossary and Technical Debt chapters
+## Step 6 — Conventions for the Glossary, Architecture Decisions, Quality Requirements, and Technical Debt chapters
 
-These are not a separate phase — apply them **when you reach §11 and §12 during the Step 5 pass**:
+These are not a separate phase — apply them **when you reach §9, §10, §11, and §12 during the Step 5
+pass**:
 
 - Establish the **primary glossary** in the system-level (or single) doc's §12; component docs add
   component-local terms in their own §12. Define each term once and reuse it.
-- Record known and code-visible Technical Debt in §11 using a **consistent numbered format** —
-  these numbers are stable link targets, so keep them stable from the start.
+- Give every item in §9 (Architecture Decisions), §10 (Quality Requirements), and §11 (Risks and
+  Technical Debt) a stable ID. Read `{{AGENT_ROOT}}/rules/architecture-doc-ids.md` and apply it directly —
+  it defines the prefixes, the per-document scoping, the anchor format, and the stability rules; do
+  not restate it here.
 
 ## Step 7 — Propose the files
 
@@ -162,7 +165,8 @@ deleting its heading.
 - **Diagrams:** use Mermaid; add a diagram only where it adds clarity over prose. Apply
   `{{AGENT_ROOT}}/rules/mermaid-diagrams.md` for the palette, the `<style>` block, and the
   per-diagram templates.
-- **Technical Debt:** consistent numbered format; numbers are stable link targets — never reorder them later.
+- **Technical Debt, Architecture Decisions, Quality Requirements:** use the stable ID scheme in
+  `{{AGENT_ROOT}}/rules/architecture-doc-ids.md` — never reorder or reuse an ID.
 
 **Style block** — every doc file starts with the standard `<style>` block from Step 4, verbatim,
 identical, and unmodified across all docs. External reference URLs should be real links; flag any
