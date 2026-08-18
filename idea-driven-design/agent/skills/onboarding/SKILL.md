@@ -1,0 +1,157 @@
+---
+name: onboarding
+description:
+  Make the generic agent instruction set repo-specific. Surveys the trunk branch and scratch directory, confirms them with the developer, fills project.md, and resolves the remaining {{...}} placeholders and ONBOARD markers. Records the idea as a rough sketch only — the vision-refine skill turns it into the vision document. Run once per repository, after onboarding.sh has installed the set.
+---
+
+# Onboarding
+
+Turn the freshly installed, generic instruction set into the instructions for **this** repository.
+
+`onboarding.sh` has already resolved the agent layout. This skill resolves everything that needs a
+look at the actual repository: the documentation map, the conventions, and the ticket system.
+
+**The developer decides.** Every value is confirmed by them before it is written. A value that cannot
+be derived is asked for, never guessed — a wrong answer here is silently inherited by every later task.
+
+**Ask first, verify second — they are the fastest tool you have.** Onboarding is a short interview,
+not an investigation. Nearly every value here is something the developer knows instantly and the
+repository only hints at: the trunk branch, which folder documentation shall live in, which 
+commands matter. Asking costs one message; deriving the same answer costs many commands
+and still has to be confirmed. A session that asks six questions and runs three commands is a
+**better** onboarding than one that runs thirty commands and asks nothing.
+
+**Hard budget: one command per value, two at most.** If two commands have not settled a value, stop
+searching and ask. `git`, `find`, and `grep` are for *confirming* an answer or pre-filling a proposal
+— never for exploring. The trunk branch in particular is a single question: it never justifies a
+sequence of branch, remote, and CI inspections.
+
+## When to Activate
+
+Use this skill when:
+- The instruction set was just installed and `project.md` still contains `ONBOARD` blocks.
+- An agent reports that the repository is "not onboarded", or you see a `{{...}}` placeholder.
+- A convention changed repo-wide (the trunk branch was renamed, the ticket system was replaced).
+
+---
+
+## Step 0 — Confirm the install
+
+- Locate the agent root (the folder holding `project.md`, `guidelines/`, `context/`, `skills/`,
+  `rules/`).
+- Check for leftover **agent-layout** placeholders (`{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`). If any
+  remain, `onboarding.sh` did not complete — stop and say so; re-running the script fixes it.
+- Check whether `token-mapping.json` already exists in the agent root. Its presence — not the absence
+  of `ONBOARD` blocks — is the clean signal that this repository was onboarded before: it is a
+  per-repo artifact this skill creates once, and `onboarding.sh` never ships or overwrites it. If it
+  exists, report the current values (read them back with `jq`) and ask what should change instead of
+  redoing the whole thing.
+
+## Step 1 — Ask the developer
+
+Open with **one batched round of questions**, before any exploration beyond a single listing of the
+repository root. Ask for everything below in one message, offering a cheap guess where you have one
+so the developer can simply confirm it.
+
+| Value | How to get it |
+|---|---|
+| Purpose | **Ask.** Two sentences from the developer beat anything inferred from code. |
+| Vision / Idea | **ASK.** Two or three sentences on what the developer wants to build. Record it as given — do not brainstorm, sharpen, or expand it here; `vision-refine` does that after onboarding. | 
+| Documentation root | **Ask**, offering the obvious candidate from that one root listing (`doc/`, `docs/`, `documentation/`). |
+| Trunk branch | **Ask.** One question — not a sequence of git commands. At most confirm with a single `git symbolic-ref refs/remotes/origin/HEAD`. |
+| Scratch directory | **Ask**, proposing `temp/`. |
+| Commands | **Ask** for build/test/lint/run. They know which ones matter and which are slow or destructive; CI config only shows what CI happens to run. |
+
+Put anything ambiguous to the developer instead of resolving it by investigation. An unanswered
+question is carried into Step 4 as an open question, never filled with a plausible default.
+
+## Step 2 — Verify the answers cheaply, then confirm the set
+
+Check what you were told with the smallest number of commands — roughly one per value:
+
+- The documentation root exists; if not, create it.
+- The trunk branch exists.
+- The scratch directory is git-ignored.
+- The commands appear in the build/test manifests or CI config.
+
+Where a check contradicts an answer, go back with a question ("you said X, but I see Y — which is
+right?") rather than quietly preferring the repository or launching a wider search. Their answer wins
+unless they ask you to look closer.
+
+Then present the complete set **in one batch** for final confirmation, calling out anything still
+open. Do not start writing until the developer has confirmed.
+
+## Step 3 — Build `token-mapping.json` and the profile's value files
+
+This is the foundation the rest of onboarding reads from — build it before touching `project.md` or
+any other file, so there is exactly one place these values are decided.
+
+- Build `token-mapping.json` in the agent root with the five simple values, e.g.:
+
+  ```
+  jq -n --arg doc_root "$DOC_ROOT" --arg trunk "$TRUNK_BRANCH" \
+        --arg scratch "$SCRATCH_DIR" \
+        '{DOC_ROOT: $doc_root, TRUNK_BRANCH: $trunk,
+          SCRATCH_DIR: $scratch}' > token-mapping.json
+  ```
+
+- Validate immediately: `jq empty token-mapping.json` must succeed before anything reads it.
+- `token-mapping.json` is a per-repo artifact. It never ships in
+  the generic payload, and once written it is never hand-edited — regenerate it (this step) if a
+  convention changes; `resolve-tokens.sh` always re-derives everything from it.
+
+## Step 4 — Fill `project.md`
+
+Read the confirmed values back from `token-mapping.json` — not from the interview notes directly — so
+`project.md` and the mapping can never drift from each other. Replace each `<!-- ONBOARD:... -->`
+block in place, keeping the surrounding prose and table structure.
+
+- Omit the optional sections (repo-specific skills, repo-specific coding rules) entirely if they have
+  no content. An empty heading invites someone to fill it with noise.
+
+## Step 5 — Run `resolve-tokens.sh`
+
+```
+bash {{AGENT_ROOT}}/resolve-tokens.sh {{AGENT_ROOT}}
+```
+
+This substitutes the five simple tokens across every file in the agent root — deterministically, from
+`token-mapping.json` alone. It requires `jq`. It is safe to re-run any
+time; `onboarding.sh` invokes it automatically on every later refresh, so this step never has to be
+repeated by hand once the mapping exists.
+
+## Step 6 — Verify
+
+Grep the agent root for `{{` and for `ONBOARD`. Both must come back empty.
+
+Note that `rules/` legitimately keeps its generic content: shared rules are not repo-specific and are
+neither pruned nor rewritten during onboarding. Only a project palette recorded in `project.md`
+overrides them.
+
+Then check the result is coherent: every file in the documentation map exists, the trunk branch
+exists, the scratch directory is git-ignored, and `jq empty token-mapping.json` still succeeds.
+
+## Step 7 — Report and hand over
+
+Summarize what was written, list anything left open, and recommend committing the agent root as one
+commit.
+
+Then name the next step: the vision recorded in Step 1 is deliberately still a rough sketch, and the
+`vision-refine` skill is what turns it into the vision document the rest of the loop builds on. Point
+the developer at it, and stop — onboarding does not roll into the first task.
+
+---
+
+## Notes
+
+- **Never invent a value to keep going.** An unanswered question is reported, not filled with a
+  plausible default.
+- **`project.md` is the only repo-specific file that skills read from.** `token-mapping.json` is 
+  the only other repo-specific state, and it exists purely so
+  `resolve-tokens.sh` can substitute deterministically — nothing else should read it directly.
+- **This skill requires `jq`** to build and validate `token-mapping.json` and to run
+  `resolve-tokens.sh`.
+- Re-running `onboarding.sh` later refreshes the generic files, preserves `project.md`, and — if
+  `token-mapping.json` already exists — re-runs `resolve-tokens.sh` automatically. Re-run this 
+  skill only if that refresh introduced new placeholders or if a convention actually changed.
+

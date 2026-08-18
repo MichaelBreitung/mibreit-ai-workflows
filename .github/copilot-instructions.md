@@ -53,12 +53,17 @@ common/
 ├── onboarding.sh    installer (copies common/agent/** then <workflow>/agent/**)
 └── agent/
     ├── project.md        repo-specific answers, filled during onboarding
+    ├── workflow.json     names the workflow, so an installer can tell a refresh from a switch
     ├── guidelines/       main agent instructions
     ├── rules/            conventions only this workflow's skills need
     ├── skills/           one directory per step of the loop
-    ├── ticket-systems/   per-system profiles, pruned during onboarding
+    ├── ticket-systems/   ticket-backed workflows only, per-system profiles pruned during onboarding
     └── resolve-tokens.sh
 ```
+
+Two workflows exist today, `architecture-driven-design/` and `idea-driven-design/`, and a repository
+follows exactly one at a time — `idea-driven-design` ends with a hand-off to
+`architecture-driven-design` once its POC is concrete enough to architect.
 
 A file belongs in `common/agent/` when it names no workflow and no skill and needs nothing beyond the
 pass-1 tokens (`{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`) and `{{AGENT_ROOT}}/project.md`. Anything
@@ -72,6 +77,27 @@ in the workflow's `README.md` — and prefer improving the shared file over fork
 path when moving a file between `common/agent/` and `<workflow>/agent/`: both are flattened into the
 same agent root, so the move itself is invisible to onboarded repositories, while a *renamed* path
 leaves the old copy behind in every one of them — the installer never deletes.
+
+## Refresh vs switch
+
+Every `onboarding.sh` compares the payload's `agent/workflow.json` against the one already installed
+in the target's agent root to tell two situations apart:
+
+- **Refresh** — same workflow id, or no agent root yet. Only files that actually differ are replaced,
+  `project.md` and an in-flight `context/` file survive, and ticket-system profiles are re-pruned.
+- **Switch** — a *different* workflow id is installed. The installer lists the consequences, asks for
+  confirmation, backs the whole agent root up, then deletes and rewrites it from scratch — nothing of
+  the old workflow (skills, `project.md`, resolved tokens, working memory) survives outside that
+  backup, and the new workflow needs onboarding from scratch afterwards.
+
+Both installers keep the same rules here, so implement a new one — or change this behaviour — in both
+at once:
+- Uncommitted changes in the agent root are announced (the backup is then their
+  only copy); a confirmation prompt is the only gate.
+- **Refuse a second agent root.** A repository follows one workflow in one agent root, so an installer
+  that finds a *different* agent root already present (`.github/`, `.claude/`, `.agents/`) stops and
+  says to install into that root instead, or delete it first — switching agents is not a switch, it
+  would add a second instruction set.
 
 ## Separation of responsibilities
 
@@ -93,6 +119,7 @@ token, or alters the installer, then re-read them and confirm they describe what
 | added a token, or changed which pass resolves it | `<workflow>/README.md` onboarding table, the `onboarding` skill, `project.md` |
 | changed what the installer copies, keeps, or refuses | `<workflow>/README.md`, and the root `README.md` when a user would notice |
 | let a workflow override a shared file | `<workflow>/README.md` override list, and the overriding file's opening lines |
+| changed the refresh/switch behaviour | every workflow's `onboarding.sh` (they must stay in step, see *Refresh vs switch*), its `README.md`, and the root `README.md`'s *Switching* section |
 
 State what you cannot yet make true as a labelled **open point** in the README rather than leaving a
 sentence that is quietly wrong — a named gap invites review, a stale claim misleads.
@@ -104,10 +131,12 @@ reworked skill — it owns the conventions, so they are not restated here.
 
 ## Adding a new workflow
 
-Mirror `architecture-driven-design/`: a top-level directory holding `README.md`, `onboarding.sh`, and
-an `agent/` laid out as in *Structure of a workflow*, an installer that copies `common/agent/**`
-before its own `agent/**`, and a `resolve-tokens.sh` for the pass-2 tokens. Then bring the
-documentation along as *Keep the READMEs true* prescribes.
+Mirror `architecture-driven-design/` or `idea-driven-design/`: a top-level directory holding
+`README.md`, `onboarding.sh`, and an `agent/` laid out as in *Structure of a workflow* — including an
+`agent/workflow.json` naming the workflow, which is what lets every installer tell a refresh from a
+switch (see *Refresh vs switch*). The installer copies `common/agent/**` before its own `agent/**`,
+and a `resolve-tokens.sh` handles the pass-2 tokens. Then bring the documentation along as *Keep the
+READMEs true* prescribes.
 
 ## Style
 

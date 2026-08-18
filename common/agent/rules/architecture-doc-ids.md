@@ -4,21 +4,21 @@ The contract for giving individual items in the **Architecture Decisions** (§9)
 Requirements** (§10), and **Risks and Technical Debt** (§11) arc42 sections a stable identifier, so
 tickets and cross-doc references keep working as content is added, resolved, or reordered.
 
-Read this file whenever creating or editing an arc42 doc under `doc`. Both `architecture-create`
+Read this file whenever creating or editing an arc42 doc. Both `architecture-create`
 and `architecture-update` apply it **directly** — do not restate it in either skill.
 
 ## Prefixes
 
-| Arc42 section                | Prefix | Example        |
-| ---------------------------- | ------ | -------------- |
-| §9 Architecture Decisions    | `AD-`  | `AD-1`, `AD-2` |
-| §10 Quality Requirements     | `Q-`   | `Q-1`, `Q-2`   |
-| §11 Risks and Technical Debt | `TD-`  | `TD-1`, `TD-2` |
+| Arc42 section                | Prefix | Example         |
+| ----------------------------- | ------ | --------------- |
+| §9 Architecture Decisions    | `ADR-` | `ADR-1`, `ADR-2`|
+| §10 Quality Requirements     | `Q-`   | `Q-1`, `Q-2`    |
+| §11 Risks and Technical Debt | `TD-`  | `TD-1`, `TD-2`  |
 
 ## Scope: per document, not global
 
 Numbering restarts at 1 in each doc file. A reference that crosses files always pairs the ID with the file link,
-e.g. `[TD-1](shop-architecture.md#td-1)`, so the pairing stays unambiguous even though the ID alone
+e.g. `[TD-1](component-architecture.md#td-1)`, so the pairing stays unambiguous even though the ID alone
 is not globally unique.
 
 ## Format
@@ -30,7 +30,7 @@ The title and description follow as normal bold-led body text. Standard Markdown
 automatic anchor from every renderer (GitHub, VS Code preview, mkdocs, …), so this needs no HTML:
 
 ```markdown
-#### AD-1
+#### ADR-1
 
 **Short title of Architecture Decision.** Description of architecture decision.
 ```
@@ -41,7 +41,7 @@ automatic anchor from every renderer (GitHub, VS Code preview, mkdocs, …), so 
 Description of technical debt.
 ```
 
-Keeping the heading text to just the ID means the anchor (`#ad-1`, `#td-1`) never changes even if
+Keeping the heading text to just the ID means the anchor (`#adr-1`, `#td-1`) never changes even if
 the title or description is later edited — only renumbering (which is forbidden, see below) would
 break it.
 

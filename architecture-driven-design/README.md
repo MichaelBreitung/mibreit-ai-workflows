@@ -14,6 +14,7 @@ README.md        this file
 onboarding.sh    installs the set into a target repository
 agent/           this workflow's own payload
 ├── project.md         repo-specific answers (the onboarding result)
+├── workflow.json      names this workflow, so the installer can tell a refresh from a switch
 ├── resolve-tokens.sh  deterministically substitutes the repo-specific tokens (needs jq)
 ├── guidelines/        the main agent instructions
 ├── context/           working memory for the feature in flight
@@ -26,6 +27,7 @@ The installer ships `../common/agent/**` as well — the content every workflow 
 | Shared path | What it is |
 |---|---|
 | `rules/mermaid-diagrams.md` | the Mermaid style contract every diagram-touching skill reads |
+| `rules/architecture-doc-ids.md` | the stable-ID contract (`ADR-`/`Q-`/`TD-`) for arc42 items, shared with `idea-driven-design` |
 | `skills/skill-authoring/` | authoring a repository-specific skill in a target repo |
 
 `common/agent/**` is copied **first**, this workflow's `agent/**` on top, so a file at the same
@@ -70,6 +72,19 @@ agent to say so and offer the `onboarding` skill rather than guess.
 
 ### What the installer will and won't touch
 
+`agent/workflow.json` ships with the payload, so the installed copy names the workflow a repository
+follows. Comparing it with the payload's tells the installer which of two jobs it is doing:
+
+- **Refresh** — same workflow id, or an agent root that carries none yet. Everything below applies.
+- **Switch** — the installed id names a *different* workflow. The installer lists what will be lost,
+  asks for confirmation, backs the agent root up, and then **deletes it** before writing the new
+  payload. Nothing of the previous workflow survives outside the backup — not its skills, not
+  `project.md`, not `token-mapping.json`, not the working memory — and the new workflow has to be
+  onboarded from scratch. This is the only case in which the installer deletes anything, and it never
+  happens without the prompt.
+
+On a refresh:
+
 - **Never overwritten:** `project.md`, and `context/current-feature.md` once it differs from the
   shipped skeleton (i.e. a feature is in flight).
 - **Never shipped, so never overwritten:** `token-mapping.json`. A copy can only add or overwrite
@@ -77,7 +92,13 @@ agent to say so and offer the `onboarding` skill rather than guess.
   exactly what tells the installer a repository was onboarded before.
 - **Announced before writing:** every generic file that differs from the payload, with a
   `.bak.<timestamp>` copy of the agent root taken first.
-- **Refused:** an agent root with uncommitted changes, unless `--force`.
+- **Announced, not refused:** uncommitted changes in the agent root. They are listed with the rest of
+  the consequences before the prompt, and the backup is then their only copy — there is no flag that
+  skips the prompt.
+- **Refused:** a target repository that already has a *different* agent root (`.github/`, `.claude/`
+  or `.agents/`). A repository follows one workflow in one agent root, so the installer stops and says
+  to install into that root instead (`-a`), or to delete it first. Switching workflows happens *within*
+  one agent root — installing for another agent is not a switch, it is a second instruction set.
 - **Left alone:** an existing repo-root `AGENTS.md` / `CLAUDE.md`. The pointer file is only created
   when absent, since that file is often hand-written.
 
@@ -129,12 +150,17 @@ The profiles stay with this workflow instead of moving to `common/`: their place
 `ticket-solve`. A workflow with a different ticket loop copies the profile it needs and adapts the
 sections.
 
-`common/agent/rules/` holds conventions that more than one skill needs — currently
-`rules/mermaid-diagrams.md`, the Mermaid style contract (the `<style>` header, the palette, the
-per-diagram templates). A skill reads the rule file itself and applies it; it never delegates to
-another skill, which would turn a single file read into an agent round-trip. Because these files are
-replaced on every re-install, a project's own deviation belongs in `project.md` (via
-`ONBOARD:diagram-style`), never in `rules/`.
+`common/agent/rules/` holds conventions that more than one skill needs:
+
+| File | Owns |
+|---|---|
+| `rules/mermaid-diagrams.md` | the diagram style contract (the `<style>` header, the palette, the per-diagram templates) |
+| `rules/architecture-doc-ids.md` | stable IDs (`ADR-`, `Q-`, `TD-`) for arc42 items, shared with `idea-driven-design` |
+
+A skill reads the rule file itself and applies it; it never delegates to another skill, which would
+turn a single file read into an agent round-trip. Because these files are replaced on every
+re-install, a project's own deviation belongs in `project.md` (via `ONBOARD:diagram-style`), never in
+`rules/`.
 
 Currently the only shipped profile is `ticket-systems/local.md`, keeping tickets as Markdown files
 under a `tickets/` folder in the target repository — no external system, so it needs none of the

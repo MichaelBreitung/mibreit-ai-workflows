@@ -30,9 +30,14 @@ adding a sibling profile and changing that one line — no skill is touched.
 
 ## Shared Rules
 
-`{{AGENT_ROOT}}/rules/` holds conventions that more than one skill needs — currently the Mermaid
-diagram style contract in `rules/mermaid-diagrams.md`. Unlike the ticket system profiles, these files
-are **additive: all of them always apply**, and none is ever pruned during onboarding.
+`{{AGENT_ROOT}}/rules/` holds conventions that more than one skill needs:
+
+| File | Owns |
+|---|---|
+| `rules/mermaid-diagrams.md` | the diagram style contract and palette |
+| `rules/architecture-doc-ids.md` | stable IDs (`ADR-`, `Q-`, `TD-`) for arc42 items |
+
+These files are **additive: all of them always apply**, and none is ever pruned during onboarding.
 
 A skill that needs a shared rule **reads the file directly** and applies it. Never delegate to
 another skill to apply a rule, and never restate a rule's content inside a skill — the file in

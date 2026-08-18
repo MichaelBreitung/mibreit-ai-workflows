@@ -23,22 +23,22 @@ COMMON_AGENT="$COLLECTION_DIR/common/agent"
 
 AGENT=""
 TARGET="."
-FORCE=0
 
 usage() {
     cat <<'EOF'
 Install the agent instruction set into a target repository.
 
-Usage: onboarding.sh [-a copilot|claude|codex] [-f] [TARGET_REPO]
+Usage: onboarding.sh [-a copilot|claude|codex] [TARGET_REPO]
 
 Options:
   -a, --agent <name>   agent to install for: copilot, claude or codex.
                        Asked interactively when omitted.
-  -f, --force          install even when the agent root has uncommitted changes.
   -h, --help           show this message.
 
 Arguments:
   TARGET_REPO          repository to install into (default: current directory).
+
+Nothing is written before the script has listed what changes and you confirmed it.
 
 Afterwards, run the `onboarding` skill in a new agent session inside the target
 repository to fill in the repository-specific values.
@@ -49,7 +49,6 @@ EOF
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -a|--agent) AGENT="${2:-}"; shift 2 ;;
-        -f|--force) FORCE=1; shift ;;
         -h|--help)  usage 0 ;;
         -*)         echo "unknown option: $1" >&2; usage 1 ;;
         *)          TARGET="$1"; shift ;;
@@ -57,6 +56,15 @@ while [[ $# -gt 0 ]]; do
 done
 
 die() { echo "error: $*" >&2; exit 1; }
+
+# Uncommitted changes in the agent root are worth saying out loud before a
+# confirmation prompt, because the timestamped backup is then the only copy of
+# them. They are not a reason to refuse: the prompt is the gate.
+# Reads $TARGET and $AGENT_ROOT, so it is only called once the layout is known.
+agent_root_is_dirty() {
+    [[ -d "$TARGET/.git" ]] || return 1
+    [[ -n "$(git -C "$TARGET" status --porcelain -- "$AGENT_ROOT" 2>/dev/null || true)" ]]
+}
 
 [[ -d "$WORKFLOW_AGENT" ]] || die "workflow payload not found: $WORKFLOW_AGENT"
 [[ -d "$COMMON_AGENT" ]] || die "shared payload not found: $COMMON_AGENT
@@ -110,43 +118,93 @@ esac
 
 DEST="$TARGET/$AGENT_ROOT"
 
+# ---------------------------------------------------------- workflow identity
+#
+# Every workflow ships agent/workflow.json, so the installed copy says which
+# workflow a repository follows. Comparing it with the payload's tells a refresh
+# of this workflow apart from a *switch* to a different one.
+#
+# A switch is hard: the agent root is backed up and then written from scratch, so
+# that no skill, rule or answer of the previous workflow is left behind for the
+# agent to read by accident. Its project.md and resolved tokens live on only in
+# the backup, and this workflow has to be onboarded from scratch afterwards.
+workflow_id() { sed -n 's/.*"workflow"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$1"; }
+
+# The payload's identity has to be readable: without it every install would look
+# like a refresh, and a switch away from another workflow would go unnoticed.
+[[ -f "$PAYLOAD/workflow.json" ]] || die "workflow identity not found: $WORKFLOW_AGENT/workflow.json
+every workflow ships one; restore it before installing"
+NEW_WORKFLOW="$(workflow_id "$PAYLOAD/workflow.json")"
+[[ -n "$NEW_WORKFLOW" ]] || die "no workflow name in $WORKFLOW_AGENT/workflow.json
+expected a line like: \"workflow\": \"architecture-driven-design\""
+
+# A repository follows one workflow, in one agent root — and the identity above
+# only sees $DEST, so a second root would leave two instruction sets behind with
+# nothing to say which one the agent follows. Stop and let the developer choose.
+for other_root in .github .claude .agents; do
+    [[ "$other_root" == "$AGENT_ROOT" ]] && continue
+    [[ -d "$TARGET/$other_root" ]] || continue
+    die "$other_root/ already exists in the target repository
+install into that one instead (-a), or delete it first"
+done
+
+INSTALLED_WORKFLOW=""
+[[ -f "$DEST/workflow.json" ]] && INSTALLED_WORKFLOW="$(workflow_id "$DEST/workflow.json")"
+
+SWITCH=0
+if [[ -n "$INSTALLED_WORKFLOW" ]] && [[ "$INSTALLED_WORKFLOW" != "$NEW_WORKFLOW" ]]; then
+    SWITCH=1
+    echo
+    echo "$AGENT_ROOT/ follows the '$INSTALLED_WORKFLOW' workflow, not '$NEW_WORKFLOW'."
+    echo "Switching replaces it completely:"
+    echo "  - $AGENT_ROOT/ is backed up, then written from scratch"
+    echo "  - project.md, token-mapping.json and any working memory are dropped"
+    echo "  - the 'onboarding' skill has to run again afterwards"
+    agent_root_is_dirty && echo "  - $AGENT_ROOT/ has uncommitted changes: the backup is their only copy"
+
+    read -r -p "switch to '$NEW_WORKFLOW'? [y/N]: " reply
+    [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
+fi
+
 # ------------------------------------------------------- protect local content
 
-# project.md is the onboarding result for the target repo and is never replaced.
-# current-feature.md is only replaced while it still is the untouched skeleton.
+# A refresh keeps what belongs to the repository: project.md is the onboarding
+# result and is never replaced, and current-feature.md is only replaced while it
+# still is the untouched skeleton — once a feature is in flight it is working
+# memory.
+#
+# A switch keeps nothing: those answers describe the workflow being replaced.
 PRESERVE=()
-[[ -f "$DEST/project.md" ]] && PRESERVE+=("project.md")
-if [[ -f "$DEST/context/current-feature.md" ]] \
-   && ! cmp -s "$DEST/context/current-feature.md" "$PAYLOAD/context/current-feature.md"; then
-    PRESERVE+=("context/current-feature.md")
+if [[ $SWITCH -eq 0 ]]; then
+    [[ -f "$DEST/project.md" ]] && PRESERVE+=("project.md")
+    if [[ -f "$DEST/context/current-feature.md" ]] \
+       && ! cmp -s "$DEST/context/current-feature.md" "$PAYLOAD/context/current-feature.md"; then
+        PRESERVE+=("context/current-feature.md")
+    fi
 fi
 
 # ------------------------------------------------------------ report and guard
-
+#
+# On a switch the whole agent root goes and the developer has already agreed to
+# that, so there is nothing left to report file by file.
 OVERWRITES=()
-while IFS= read -r rel; do
-    [[ -f "$DEST/$rel" ]] || continue
-    skip=0
-    for keep in "${PRESERVE[@]:-}"; do [[ "$rel" == "$keep" ]] && skip=1; done
-    [[ $skip -eq 1 ]] && continue
-    cmp -s "$PAYLOAD/$rel" "$DEST/$rel" || OVERWRITES+=("$rel")
-done < <(cd "$PAYLOAD" && find . -type f | sed 's|^\./||')
+if [[ $SWITCH -eq 0 ]]; then
+    while IFS= read -r rel; do
+        [[ -f "$DEST/$rel" ]] || continue
+        skip=0
+        for keep in "${PRESERVE[@]:-}"; do [[ "$rel" == "$keep" ]] && skip=1; done
+        [[ $skip -eq 1 ]] && continue
+        cmp -s "$PAYLOAD/$rel" "$DEST/$rel" || OVERWRITES+=("$rel")
+    done < <(cd "$PAYLOAD" && find . -type f | sed 's|^\./||')
+fi
 
 if [[ ${#OVERWRITES[@]} -gt 0 ]]; then
     echo "The following files in $AGENT_ROOT/ will be replaced:"
     printf '  %s\n' "${OVERWRITES[@]}"
-
-    if [[ -d "$TARGET/.git" ]] && [[ $FORCE -eq 0 ]]; then
-        dirty="$(git -C "$TARGET" status --porcelain -- "$AGENT_ROOT" 2>/dev/null || true)"
-        [[ -n "$dirty" ]] && die "$AGENT_ROOT/ has uncommitted changes — commit them or re-run with --force"
-    fi
+    agent_root_is_dirty && echo "  ($AGENT_ROOT/ has uncommitted changes: the backup is their only copy)"
 
     read -r -p "continue? [y/N]: " reply
     [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
-
-    backup="$DEST.bak.$(date +%Y%m%d-%H%M%S)"
-    cp -R "$DEST" "$backup"
-    echo "backup: ${backup#"$TARGET"/}"
 fi
 
 if [[ ${#PRESERVE[@]} -gt 0 ]]; then
@@ -168,8 +226,25 @@ for keep in "${PRESERVE[@]:-}"; do
     cp "$DEST/$keep" "$STASH/$keep"
 done
 
-# Everything above this line only read the target, so aborting at the prompt left
-# it untouched; $DEST is created here, at the first actual write.
+# Everything above this line only read the target, so aborting at a prompt left it
+# untouched; the first write happens here.
+#
+# One backup, covering both reasons the agent root changes — a refresh replacing
+# individual files, and a switch replacing the whole directory. Both were
+# confirmed at a prompt above, and a fresh install has nothing to back up.
+if [[ ${#OVERWRITES[@]} -gt 0 ]] || [[ $SWITCH -eq 1 ]]; then
+    BACKUP="$DEST.bak.$(date +%Y%m%d-%H%M%S)"
+    cp -R "$DEST" "$BACKUP"
+    echo "backup: ${BACKUP#"$TARGET"/}"
+fi
+
+# A switch starts from an empty agent root: nothing of the previous workflow may
+# survive as a leftover the agent would still read. The backup above is what makes
+# the removal safe, and this is the only place where this script deletes anything.
+if [[ $SWITCH -eq 1 ]]; then
+    rm -rf "$DEST"
+fi
+
 mkdir -p "$DEST"
 cp -R "$PAYLOAD/." "$DEST/"
 
@@ -203,6 +278,11 @@ done < <(find "$DEST" -type f -name '*.md')
 # resurrected every ticket-system profile from the payload (including ones
 # deliberately pruned) — re-prune them, then re-resolve the repository tokens
 # the same deterministic way the skill did the first time.
+#
+# A switch removed both the mapping and the agent root together, so this block
+# is skipped by construction — which is what has to happen: another workflow's
+# token-mapping.json knows nothing about {{TICKET_SYSTEM}} and would resolve it
+# to a wrong value instead of leaving it for the `onboarding` skill.
 REFRESHED=0
 if [[ -f "$DEST/token-mapping.json" ]]; then
     if command -v jq >/dev/null 2>&1; then
@@ -239,7 +319,13 @@ leftover="$(grep -rl -e '{{AGENT_ROOT}}' -e '{{GUIDELINES_FILE}}' "$DEST" || tru
 $leftover"
 
 echo
-echo "Installed the agent instruction set into $AGENT_ROOT/ for $AGENT."
+if [[ $SWITCH -eq 1 ]]; then
+    echo "Switched $AGENT_ROOT/ from '$INSTALLED_WORKFLOW' to '$NEW_WORKFLOW' for $AGENT."
+    echo "The previous install is in ${BACKUP#"$TARGET"/} — it still holds the old"
+    echo "project.md and token-mapping.json to look values up in while onboarding."
+else
+    echo "Installed the agent instruction set into $AGENT_ROOT/ for $AGENT."
+fi
 if [[ $REFRESHED -eq 1 ]]; then
     echo "Repository tokens were already resolved once — refreshed them automatically."
     echo "Review the result and commit it."
