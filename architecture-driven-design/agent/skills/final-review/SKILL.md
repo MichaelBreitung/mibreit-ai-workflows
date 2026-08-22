@@ -1,7 +1,7 @@
 ---
 name: final-review
 description:
-  Run a final, clean-slate review of a fully implemented feature branch before it is merged. Takes a ticket (pasted or by id), diffs the branch against the trunk branch, and reviews the changes against the architecture documentation (quality goals and contracts), the ticket's acceptance criteria, and general soundness — then reports findings and hands off any new work rather than implementing it.
+  Run a final, clean-slate review of a completed feature branch against its ticket and the architecture documentation, before it is merged.
 ---
 
 # Final Branch Review
@@ -37,7 +37,7 @@ Obtain the ticket the branch is supposed to fulfil, the same way `ticket-solve` 
 
 If the fetch fails or the id is unknown, tell the user and ask them to paste the ticket instead of failing silently.
 
-Parse the ticket into: Background (the "why"), Acceptance criteria (the definition of done), Affected call sites / Files to look at, and Notes (scope boundaries, out-of-scope items).
+Parse the ticket into: Background (the "why"), Acceptance criteria (the definition of done), Affected Areas (files or modules impacted), and Notes (scope boundaries, out-of-scope items).
 
 ### Step 2 — Produce the diff
 

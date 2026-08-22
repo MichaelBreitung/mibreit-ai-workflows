@@ -1,7 +1,7 @@
 ---
 name: vision-refine
 description:
-  Turn the rough idea captured during onboarding into the vision document the idea-driven loop builds on, through an interview and, where the direction is still open, a brainstorming session. Use it right after onboarding, whenever the idea moves, or when a slice review changed what the POC should prove.
+  Turn the rough idea from onboarding into the vision document, through an interview. Use right after onboarding, or whenever the idea moves.
 ---
 
 # Vision Refine

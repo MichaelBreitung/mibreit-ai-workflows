@@ -77,8 +77,9 @@ Use this skeleton — it is the shape every shipped skill in this repository alr
 ---
 name: <skill-name>
 description:
-  <One or two sentences: what it does, and when to use it. This is the only text the agent sees
-  when deciding whether to load the skill, so name the concrete triggers in it.>
+  <One sentence: what the skill produces and the concrete trigger that picks it over its neighbours.
+  This is the only text the agent sees when deciding whether to load the skill — leave the how to the
+  body below it.>
 ---
 
 # <Title Case Name>
@@ -116,14 +117,22 @@ the resolver, to the workflow's `onboarding` skill, and to `project.md` in the s
 
 ### Step 5 — Wire it up
 
-- List the new skill in the workflow's `README.md` and the `guidelines/AGENTS.md` (skill table / loop description).
+- Decide whether the skill is loop-driven (the next step after another skill, or a natural-language
+  request matching its description) or user-invoked on purpose because it makes a decision belonging
+  to the developer, not a step of the loop (`skill-authoring`, `kiss-text`, `mermaid-fix` are
+  examples). Give a user-invoked skill `disable-model-invocation: true` in its frontmatter and leave
+  it out of the `guidelines/AGENTS.md` skill table — it still belongs in the workflow's `README.md`,
+  which lists everything shipped regardless of how it is invoked.
+- List a loop-driven skill in the workflow's `README.md` and the `guidelines/AGENTS.md` (skill table /
+  loop description). List a user-invoked skill in the `README.md` only.
 - If the loop's entry points changed, update the root `README.md` too.
 - If the skill needs a new answer from the user, extend the `onboarding` skill and `project.md`.
 - Leave `onboarding.sh` untouched for the file itself: it copies all of `agent/**`.
 
 ### Step 6 — Review the draft
 
-- [ ] `description` alone is enough for an agent to decide correctly whether to load the skill.
+- [ ] `description` alone is enough for an agent to decide correctly whether to load the skill, and
+      does not restate what the Workflow section already covers.
 - [ ] Frontmatter `name` == directory name.
 - [ ] Every repository fact appears as a token, and every token used is resolvable.
 - [ ] Shared knowledge is referenced by path so one file stays its single source of truth.
@@ -170,6 +179,16 @@ of the action invites the agent to reason its way to a different action.
 - A skill owns *what* to produce; a `rules/` file or a system profile owns *how* it is formatted.
   Keep that split — it is why `ticket-draft` defers markup to `{{TICKET_PROFILE}}` and `mermaid-fix`
   defers the palette to `{{AGENT_ROOT}}/rules/mermaid-diagrams.md`.
+
+**Keep the description selection-only**
+
+The `description` frontmatter is the only text an agent reads before deciding whether to load the
+skill. State what it produces and the trigger that separates it from its neighbours; leave the *how*
+— steps, tone, inputs — to the body below it.
+
+| Reach for this | Instead of this |
+|---|---|
+| "Trim verbose or repetitive text down to what its audience actually needs." | "Trim verbose text… Asks whether the audience is agents or developers, then cuts redundant examples, restated points, and piled-up don'ts while keeping every instruction that changes behaviour." |
 
 **Write for an agent**
 - Imperative, testable instructions ("Read X", "Stop and tell the user", "Ask targeted questions").

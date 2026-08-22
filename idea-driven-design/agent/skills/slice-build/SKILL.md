@@ -1,7 +1,7 @@
 ---
 name: slice-build
 description:
-  Implement the slice recorded in the working memory until its demo actually runs, prototype-grade, recording every shortcut as technical debt along the way. Use it to build or resume the current slice, or when the developer asks to make the planned demo work.
+  Implement the slice recorded in the working memory until its demo runs, prototype-grade. Use to build or resume the current slice.
 ---
 
 # Slice Build

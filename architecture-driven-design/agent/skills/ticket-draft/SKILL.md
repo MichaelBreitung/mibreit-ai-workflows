@@ -1,7 +1,7 @@
 ---
 name: ticket-draft
 description:
-  Draft {{TICKET_SYSTEM}} tickets from Technical Debt items found in architecture documentation, or from a problem description provided by the user. Asks clarifying questions interactively before drafting.
+  Draft a {{TICKET_SYSTEM}} ticket from a Technical Debt item in the architecture documentation, or from a problem the user describes.
 ---
 
 # Ticket Draft
@@ -44,14 +44,13 @@ Apply the drafting rules below, then format and file the result exactly as `{{TI
 **Structure**
 - Title: short, action-oriented, no ticket ID in the title
 - Priority: reflecting actual production risk, on the scale defined in `{{TICKET_PROFILE}}`
-- Description sections: Background, Affected call sites, Acceptance criteria, Files to look at, Notes — each a heading followed by its paragraph, list, or table. This section layout is the contract `ticket-solve` parses; keep it in step with the layout named in `{{TICKET_PROFILE}}`. The markup dialect, heading syntax, and how title/priority/description are presented all come from `{{TICKET_PROFILE}}`; do not restate them here.
+- Description sections: Background, Affected Areas, Acceptance criteria, Notes — each a heading followed by its paragraph, list, or table. This section layout is the contract `ticket-solve` parses; keep it in step with the layout named in `{{TICKET_PROFILE}}`. The markup dialect, heading syntax, and how title/priority/description are presented all come from `{{TICKET_PROFILE}}`; do not restate them here.
 
 **Content rules**
 - No code snippets — the ticket is a story, not a PR
 - Background: explain the problem and why it exists (1 short paragraph)
-- Affected call sites: use a table where multiple locations are involved — columns: file/router, endpoint/location, operation, impact
+- Affected Areas: a table naming the files or modules involved, each with its role in the flow and the impact of the problem there — columns: area, role, impact. Keep it at file/module level, not line numbers or function names. List what's known to be affected, not an exhaustive enumeration — the developer explores further during `ticket-solve`
 - Acceptance criteria: a checkbox list, each item a concrete, verifiable outcome
-- Files to look at: bullet list of exact file paths relevant to the fix; include the line number or function name where the issue lives if it helps orientation
 - Notes: anything that scopes the ticket, flags follow-ons, or records a conscious decision (e.g. what is explicitly out of scope)
 
 **Tone & length**

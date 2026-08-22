@@ -22,6 +22,7 @@ token only its `resolve-tokens.sh` resolves.
 | `agent/rules/mermaid-diagrams.md` | the Mermaid style contract, read directly by every skill that adds or edits a diagram |
 | `agent/rules/architecture-doc-ids.md` | the stable-ID contract (`ADR-`/`Q-`/`TD-`) for arc42 items, read directly wherever those sections are created or edited |
 | `agent/skills/skill-authoring/` | authoring a repository-specific skill inside a target repository |
+| `agent/skills/kiss-text/` | trimming a chatty skill, README, or other doc down to what its audience needs |
 
 ## Changing shared content
 

@@ -2,6 +2,7 @@
 name: skill-authoring
 description:
   Author or revise a skill for this repository under {{AGENT_ROOT}}/skills/<skill-name>/SKILL.md, matching the conventions of the skills the installed workflow already ships. Use when a repeatable task deserves its own skill, when reworking an existing SKILL.md, or when reviewing whether a skill is well formed.
+disable-model-invocation: true
 ---
 
 # Skill Authoring
@@ -54,8 +55,9 @@ Answer these from the repository; ask the user a targeted question for each one 
 ---
 name: <skill-name>
 description:
-  <One or two sentences: what it does and when to use it. This is the only text the agent sees when
-  deciding whether to load the skill, so name the concrete triggers in it.>
+  <One sentence: what the skill produces and the concrete trigger that picks it over its neighbours.
+  This is the only text the agent sees when deciding whether to load the skill — leave the how to the
+  body below it.>
 ---
 
 # <Title Case Name>
@@ -88,19 +90,30 @@ Point at `{{AGENT_ROOT}}/project.md` for anything specific to this repository �
 trunk branch, ticket system, build and test commands. That keeps the skill correct when those answers
 change, and it is where the workflow already records them.
 
-### Step 5 — Register the skill
+### Step 5 — Decide whether the skill is loop-driven or user-invoked
+
+A skill the loop reaches on its own (the next step after another skill, or a natural language request
+matching its description) is discoverable: list it in the skills table in `{{GUIDELINES_FILE}}`.
+
+A skill the developer must invoke by name on purpose — it makes a decision belonging to the developer,
+not a step of the loop (`skill-authoring`, `kiss-text`, `mermaid-fix` are examples) — add
+`disable-model-invocation: true` to its frontmatter and leave it out of that table. It still belongs
+in the workflow's `README.md`, which documents everything shipped regardless of how it is invoked.
+
+### Step 6 — Register the skill
 
 - Record the new skill in `{{AGENT_ROOT}}/project.md`, in the section that lists this repository's
   local skills. `project.md` survives every workflow update, so a skill listed there stays visible
   after a refresh.
-- Also add it to the skills table in `{{GUIDELINES_FILE}}` so agents without native skill discovery
-  can open it as a plain file. Expect a workflow refresh to replace that table — `project.md` is the
-  durable record.
+- Unless Step 5 marked it user-invoked, also add it to the skills table in `{{GUIDELINES_FILE}}` so
+  agents without native skill discovery can open it as a plain file. Expect a workflow refresh to
+  replace that table — `project.md` is the durable record.
 - Start a new agent session and confirm the agent lists the skill before using it.
 
-### Step 6 — Review the draft
+### Step 7 — Review the draft
 
-- [ ] `description` alone is enough for an agent to decide correctly whether to load the skill.
+- [ ] `description` alone is enough for an agent to decide correctly whether to load the skill, and
+      does not restate what the Workflow section already covers.
 - [ ] Frontmatter `name` == directory name.
 - [ ] Every repository fact is read from `{{AGENT_ROOT}}/project.md` or a rules file.
 - [ ] Shared knowledge lives in one file that the skill references by path.
@@ -146,6 +159,16 @@ of the action invites the agent to reason its way to a different action.
 - One task per skill. Two unrelated "When to Activate" groups mean two skills.
 - A skill owns *what* to produce; a `rules/` file owns *how* it is formatted. Keep that split so the
   format is defined once for every skill that emits it.
+
+**Keep the description selection-only**
+
+The `description` frontmatter is the only text an agent reads before deciding whether to load the
+skill. State what it produces and the trigger that separates it from its neighbours; leave the *how*
+— steps, tone, inputs — to the body below it.
+
+| Reach for this | Instead of this |
+|---|---|
+| "Trim verbose or repetitive text down to what its audience actually needs." | "Trim verbose text… Asks whether the audience is agents or developers, then cuts redundant examples, restated points, and piled-up don'ts while keeping every instruction that changes behaviour." |
 
 **Write for an agent**
 - Imperative, testable instructions ("Read X", "Run Y", "Stop and tell the user").

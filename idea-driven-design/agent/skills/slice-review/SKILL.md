@@ -1,7 +1,7 @@
 ---
 name: slice-review
 description:
-  Close a slice by running its demo with the developer, capture what it taught, promote that into the vision document and the architecture notes, and reset the working memory. Use it after slice-build reports the demo runs, when a slice is abandoned, or when a slice was left open and the developer wants to move on.
+  Close a slice by running its demo with the developer and promoting what it taught. Use after slice-build reports the demo runs, or to close an abandoned slice.
 ---
 
 # Slice Review

@@ -1,7 +1,7 @@
 ---
 name: onboarding
 description:
-  Make the generic agent instruction set repo-specific. Surveys the repository to propose the documentation map, trunk branch, ticket system and scratch directory, confirms them with the developer, fills project.md, and resolves the remaining {{...}} placeholders and ONBOARD markers. Run once per repository, after onboarding.sh has installed the set.
+  Make the generic agent instruction set repo-specific by filling project.md and resolving its placeholders. Run once per repository, right after onboarding.sh has installed the set.
 ---
 
 # Onboarding

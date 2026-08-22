@@ -46,6 +46,7 @@ The installer ships `../common/agent/**` as well — the content every workflow 
 | `rules/mermaid-diagrams.md` | the Mermaid style contract every diagram-touching skill reads |
 | `rules/architecture-doc-ids.md` | the stable-ID contract (`ADR-`/`Q-`/`TD-`) for arc42 items, shared with `architecture-driven-design` |
 | `skills/skill-authoring/` | authoring a repository-specific skill in a target repo |
+| `skills/kiss-text/` | trimming a chatty skill, README, or other doc down to what its audience needs |
 
 `common/agent/**` is copied **first**, this workflow's `agent/**` on top, so a file at the same
 relative path here would replace the shared one. **This workflow currently overrides nothing.**

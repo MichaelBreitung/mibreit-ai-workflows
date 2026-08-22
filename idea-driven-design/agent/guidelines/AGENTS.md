@@ -93,18 +93,14 @@ folder. Two commitments it makes, because every skill in the loop depends on the
 ## Skills
 
 The detailed conventions for each step of the loop live in the skills under `{{AGENT_ROOT}}/skills/`.
-Don't restate their rules here. Agents that discover skills natively offer them by name; agents that
-don't can read `{{AGENT_ROOT}}/skills/<name>/SKILL.md` directly as a file.
 
 | Skill | Loop step | Use for |
 |---|---|---|
-| `onboarding` | — | Make these generic instructions repo-specific: fill `project.md`, resolve `{{...}}` placeholders and `ONBOARD` markers |
 | `vision-refine` | 1 | Interview and brainstorm the idea into the vision document, and keep it current as the idea moves |
 | `slice-plan` | 2 | Cut the next demonstrable slice and write it into the working memory |
 | `slice-build` | 3 | Implement the slice until its demo runs, recording every shortcut |
 | `slice-review` | 4 | Run the demo, promote what it taught, close the slice |
 | `harden` | 5 | Decide what survives the POC, complete the architecture notes, and leave the repository ready for an architecture-driven loop — naming the options without installing anything |
-| `skill-authoring` | — | Capture a repeatable task of this repository as a new skill under `{{AGENT_ROOT}}/skills/` |
 
 Skills this repository adds on top of the shared set — anything relying on conventions that are not
 generic — are described in `{{AGENT_ROOT}}/project.md`.

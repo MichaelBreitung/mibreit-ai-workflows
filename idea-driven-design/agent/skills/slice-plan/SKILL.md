@@ -1,7 +1,7 @@
 ---
 name: slice-plan
 description:
-  Cut the next slice out of the vision document — the thinnest change that demonstrates something new about the idea — and write it into the working memory before any code is touched. Use it to pick or plan the next slice, after a slice review closed the previous one, or when the developer describes what they want to see next.
+  Cut the next demonstrable slice out of the vision document and write it into the working memory. Use after a slice review, or to plan what to build next.
 ---
 
 # Slice Plan

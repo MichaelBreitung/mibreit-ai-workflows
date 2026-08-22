@@ -1,7 +1,7 @@
 ---
 name: onboarding
 description:
-  Make the generic agent instruction set repo-specific. Surveys the trunk branch and scratch directory, confirms them with the developer, fills project.md, and resolves the remaining {{...}} placeholders and ONBOARD markers. Records the idea as a rough sketch only — the vision-refine skill turns it into the vision document. Run once per repository, after onboarding.sh has installed the set.
+  Make the generic agent instruction set repo-specific by filling project.md and capturing the idea as a rough sketch. Run once per repository, right after onboarding.sh has installed the set.
 ---
 
 # Onboarding

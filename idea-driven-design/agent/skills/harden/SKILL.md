@@ -1,7 +1,7 @@
 ---
 name: harden
 description:
-  End the idea-driven loop by verifying the POC actually shows the idea, decide with the developer what survives and what gets deleted, make the architecture notes complete and honest, and leave the repository ready for an architecture-driven loop. Use it when a slice review concluded the POC is convincing, or when the developer wants to turn the prototype into a real project.
+  End the idea-driven loop by deciding what survives the POC and leaving the repository ready for an architecture-driven loop. Use once the POC is convincing.
 ---
 
 # Harden

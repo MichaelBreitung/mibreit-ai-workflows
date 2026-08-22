@@ -1,7 +1,7 @@
 ---
 name: ticket-solve
 description:
-  Solve a {{TICKET_SYSTEM}} ticket by fetching its details from the configured ticket system, clarifying ambiguities with the developer, and verifying that referenced files and code still exist before implementing the fix.
+  Implement a {{TICKET_SYSTEM}} ticket, given its id or a pasted description.
 ---
 
 # Ticket Solve
@@ -28,7 +28,7 @@ If `{{TICKET_PROFILE}}` does not exist, stop and tell the user the repository is
 
 Fetch the description for the given ticket id with the command from the **Fetch** section of `{{TICKET_PROFILE}}`, run from the repository root via the command execution tool available to you.
 
-It returns the ticket's description — following the ticket-draft format (Background, Affected call sites, Acceptance criteria, Files to look at, Notes) if the ticket was drafted with that skill.
+It returns the ticket's description — following the ticket-draft format (Background, Affected Areas, Acceptance criteria, Notes) if the ticket was drafted with that skill.
 
 If the fetch fails or the ticket id is unknown, tell the user and ask them to paste the ticket description instead of failing silently.
 
@@ -36,9 +36,8 @@ If the fetch fails or the ticket id is unknown, tell the user and ask them to pa
 
 Parse the returned sections:
 - Background — the problem and why it exists
-- Affected call sites — locations impacted
+- Affected Areas — files or modules impacted, each with its role and the impact of the problem there
 - Acceptance criteria — checklist of concrete, verifiable outcomes
-- Files to look at — file paths, line numbers, function names
 - Notes — scope boundaries, out-of-scope items, follow-ons
 
 ### Step 3 — Open the working memory, then clarify
@@ -81,9 +80,9 @@ When the file is written and any answers are folded in, **stop and end the turn.
 ### Step 4 — Verify the ticket against the codebase
 
 Ticket content can go stale once the code moves on after drafting. Before writing any code:
-- For every file path in "Files to look at" or the affected call sites table, confirm the file still exists with your file-listing or file-search tools.
-- For every function name, class name, or line number cited, open the file and confirm the referenced code actually exists at, or near, that location.
-- If a referenced file, function, or line no longer matches, search for the likely moved/renamed equivalent yourself first; if it's still unclear, tell the user what changed and ask how to proceed.
+- For every file or module named in Affected Areas, confirm it still exists with your file-listing or file-search tools.
+- If a referenced file or module no longer matches, search for the likely moved/renamed equivalent yourself first; if it's still unclear, tell the user what changed and ask how to proceed.
+- Affected Areas is a starting point, not an exhaustive list — expect to find further related call sites yourself as you explore the code.
 - Never assume a claim in the ticket is still true — verify it, then implement.
 
 ### Step 5 — Implement

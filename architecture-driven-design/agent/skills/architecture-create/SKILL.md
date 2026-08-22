@@ -1,7 +1,7 @@
 ---
 name: architecture-create
 description:
-  Create the initial arc42 architecture documentation for a project that doesn't have one yet. Surveys the codebase, decides the documentation map, interviews the user for design intent, and proposes the first set of arc42-compliant doc files.
+  Create the initial arc42 architecture documentation for a project that doesn't have one yet.
 ---
 
 # Architecture Documentation — Initial Creation

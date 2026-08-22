@@ -1,7 +1,8 @@
 ---
 name: mermaid-fix
 description:
-  Normalize Mermaid diagrams in Markdown docs to a clean, readable, consistent look (no drop shadows, light background, deliberate color palette). Use when diagrams render washed-out, dark, shadowed, or inconsistent, or when adding new diagrams that must match a project's diagram style.
+  Normalize Mermaid diagrams in Markdown docs to this repository's style. Use when a diagram looks inconsistent, washed-out, or shadowed, or a new one needs to match the others.
+disable-model-invocation: true
 ---
 
 # Mermaid Diagram Fix

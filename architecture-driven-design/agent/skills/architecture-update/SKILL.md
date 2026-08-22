@@ -1,7 +1,7 @@
 ---
 name: architecture-update
 description:
-  Update the architecture documentation to reflect the current state of the codebase. Handles both a full update across all docs and a targeted update for a specific file, chapter, or topic.
+  Update the architecture documentation to reflect the current state of the codebase, across all docs or a targeted file, chapter, or topic.
 ---
 
 # Architecture Documentation Update
