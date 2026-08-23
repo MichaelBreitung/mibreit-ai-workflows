@@ -1,4 +1,4 @@
-# AI Development Workflows
+# Professional AI Development Workflows
 
 A collection of portable, agent-agnostic **workflows** for agentic software development. Each
 workflow is a self-contained instruction set (guidelines, skills, and helper scripts) that you
@@ -24,19 +24,20 @@ the conventions every workflow shares.
 
 ## Layout
 
-Content every workflow needs lives once in `common/`; each workflow directory adds its own loop on
-top:
+Onboard tooling is located under `utils/onboard`. Content every workflow needs lives once in `common/`; each workflow directory adds its own loop on top:
 
 ```
+utils/onboard/             installer and helper scripts for onboarding a workflow into a target repository
+└── onboarding.sh          installs a payload into a target repository
+
 common/
-└── agent/            shared payload — installed by every workflow
-    ├── rules/              conventions that hold in any workflow (e.g. diagram style)
-    └── skills/             skills every workflow ships (e.g. skill-authoring)
+└── agent/                 shared payload — installed by every workflow
+    ├── rules/             conventions that hold in any workflow (e.g. diagram style)
+    └── skills/            skills every workflow ships (e.g. skill-authoring)
 
 <workflow-name>/
-├── README.md        what the workflow does, and how it works internally
-├── onboarding.sh    installs the payload into a target repository
-└── agent/           the workflow's own payload
+├── README.md              what the workflow does, and how it works internally
+└── agent/                 the workflow's own payload
     ├── project.md         repo-specific answers, filled in during onboarding
     ├── workflow.json      names the workflow, so the installer can tell a refresh from a switch
     ├── guidelines/        the main agent instructions
@@ -49,15 +50,15 @@ A target repository receives `common/agent/**` overlaid by `<workflow>/agent/**`
 first, the workflow's own on top, so a workflow can replace a shared file by shipping the same
 relative path. Nothing outside those two folders is ever copied: anything a target repo should
 receive belongs under an `agent/`; anything that only helps maintain the workflow itself (docs,
-tooling) stays at the workflow's root, next to `onboarding.sh`.
+tooling) stays at the workflow's root.
 
 ## Using a workflow in your project
 
 1. Clone this repository.
-2. Run that workflow's installer against your target repository, picking the agent you use:
+2. Run the onboarding script against your target repository, picking the agent you use:
 
    ```bash
-   ./architecture-driven-design/onboarding.sh -a copilot /path/to/your/repo    # or: claude, codex
+   ./utils/onboard/onboarding.sh -a <copilot, claude, codex> -w <ADD, IDD> /path/to/your/repo
    ```
 
    This first pass only wires up the agent-specific layout (e.g. `.github/` + `copilot-instructions.md`,
@@ -140,3 +141,85 @@ as the architecture notes an idea-driven POC accumulates) is exactly what the ne
    for the pattern) rather than through ad hoc agent-driven find/replace — that's what keeps later
    refreshes safe and idempotent.
 5. Add the new workflow to the table above.
+
+
+
+
+
+## Installing it into a repository
+
+```bash
+./onboarding.sh -a copilot /path/to/repo    # or: claude, codex
+```
+
+Then, in a **new** agent session inside the target repository, run the `onboarding` skill.
+
+`onboarding.sh` itself has no dependencies. The `onboarding` skill, and any later refresh of an
+already-onboarded repository, needs `jq` on `PATH` — it builds and reads `token-mapping.json` and
+runs `resolve-tokens.sh`.
+
+Onboarding is two passes because the two halves need different things:
+
+| Pass | Who | Resolves | Why |
+|---|---|---|---|
+| 1 | `onboarding.sh` | `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}` | Agent layout — known from the `-a` flag alone |
+| 2 | `onboarding` skill, then `resolve-tokens.sh` | `{{DOC_ROOT}}`, `{{TRUNK_BRANCH}}`, `{{SCRATCH_DIR}}`, `project.md` | Needs the codebase read and the developer's intent — but the substitution itself is mechanical, so it stays reproducible on every later refresh |
+
+The skill builds `token-mapping.json` once, per repository, then runs
+`resolve-tokens.sh` to substitute pass-2 tokens deterministically. That script — not the skill by
+hand — is what a later `onboarding.sh` refresh re-invokes, so pulling in a generic update never
+requires re-running the interview.
+
+A leftover placeholder or marker means the repository is not onboarded. The instructions tell the
+agent to say so and offer the `onboarding` skill rather than guess.
+
+### What the installer will and won't touch
+
+`agent/workflow.json` ships with the payload, so the installed copy names the workflow a repository
+follows. Comparing it with the payload's tells the installer which of two jobs it is doing:
+
+- **Refresh** — same workflow id, or an agent root that carries none yet. Everything below applies.
+- **Switch** — the installed id names a *different* workflow. The installer lists what will be lost,
+  asks for confirmation, backs the agent root up, and then **deletes it** before writing the new
+  payload. Nothing of the previous workflow survives outside the backup — not its skills, not
+  `project.md`, not `token-mapping.json`, not the working memory — and the new workflow has to be
+  onboarded from scratch. This is the only case in which the installer deletes anything, and it never
+  happens without the prompt.
+
+On a refresh:
+
+- **Never overwritten:** `project.md`, and `context/current-slice.md` once it differs from the
+  shipped skeleton (i.e. a slice is in flight).
+- **Never shipped, so never overwritten:** `token-mapping.json`. A
+  copy can only add or overwrite files the payload actually has, so this per-repo artifact survives
+  untouched — its presence is exactly what tells the installer a repository was onboarded before.
+- **Announced before writing:** every generic file that differs from the payload, with a
+  `.bak.<timestamp>` copy of the agent root taken first.
+- **Announced, not refused:** uncommitted changes in the agent root. They are listed with the rest of
+  the consequences before the prompt, and the backup is then their only copy — there is no flag that
+  skips the prompt.
+- **Refused:** a target repository that already has a *different* agent root (`.github/`, `.claude/`
+  or `.agents/`). A repository follows one workflow in one agent root, so the installer stops and says
+  to install into that root instead (`-a`), or to delete it first. Switching workflows happens *within*
+  one agent root — installing for another agent is not a switch, it is a second instruction set.
+- **Left alone:** an existing repo-root `AGENTS.md` / `CLAUDE.md`. The pointer file is only created
+  when absent, since that file is often hand-written.
+
+Re-run the installer any time to pull generic updates into a repository; the repo-specific answers
+survive. If `token-mapping.json` already exists, the installer re-runs `resolve-tokens.sh` to reapply the tokens. Without
+`jq` on `PATH` this step is skipped with a warning instead of failing the install.
+
+## Agents
+
+| Agent | Agent root | Guidelines file | Repo-root pointer |
+|---|---|---|---|
+| `copilot` | `.github/` | `copilot-instructions.md` | — |
+| `claude` | `.claude/` | `CLAUDE.md` | `CLAUDE.md` |
+| `codex` | `.agents/` | `AGENTS.md` | `AGENTS.md` |
+
+Skills are discovered by a hardcoded path (`<agent root>/skills/<name>/SKILL.md`), which is why the
+payload is copied into the agent's own folder instead of being referenced from a shared location. For
+agents without native skill support, the skills table in the guidelines file lets the agent open a
+`SKILL.md` as a plain file.
+
+Adding an agent means adding one branch to the layout `case` in `onboarding.sh` — no payload change.
