@@ -19,8 +19,8 @@ coding, human-driven, architecture-driven, spec-driven, and fully autonomous loo
 | [`idea-driven-design/`](idea-driven-design/README.md) | Puts a repository on an idea-driven loop: structured vibe coding aimed at a running POC, driven by a vision document and built in thin, demonstrable slices, ending with a hand-off to `architecture-driven-design` once the idea is concrete enough to architect. |
 | [`architecture-driven-design/`](architecture-driven-design/README.md) | Puts a repository on an architecture-driven development loop: the architecture documentation is the single source of truth, every change comes from a ticket, and the docs are reconciled before a branch merges. |
 
-Each workflow directory carries its own `README.md` with the full detail; the sections below describe
-the conventions every workflow shares.
+Each workflow directory carries its own `README.md` with the workflow's loop; the sections below
+describe the conventions every workflow shares.
 
 ## Layout
 
@@ -72,6 +72,44 @@ tooling) stays at the workflow's root.
 From there, use the workflow's other skills (for example `ticket-draft`, `ticket-solve`,
 `architecture-update`, `final-review` in `architecture-driven-design`) for day-to-day work. See the
 workflow's own `README.md` for the full skill list and loop.
+
+### Agents and payload layout
+
+| Agent | Agent root | Guidelines file | Repo-root pointer |
+|---|---|---|---|
+| `copilot` | `.github/` | `copilot-instructions.md` | — |
+| `claude` | `.claude/` | `CLAUDE.md` | `CLAUDE.md` |
+| `codex` | `.agents/` | `AGENTS.md` | `AGENTS.md` |
+
+Skills are discovered by a fixed path (`<agent root>/skills/<name>/SKILL.md`), which is why the
+payload is copied into the agent's own folder instead of being referenced from a shared location. For
+agents without native skill support, the skills table in the guidelines file lets the agent open a
+`SKILL.md` as a plain file.
+
+**Open point:** unlike `.agents/` or `.claude/`, `.github/` is commonly shared with unrelated GitHub
+config. The installer only adds or overwrites files the payload ships, so it never touches unrelated
+`.github/` content — but the agent payload (`project.md`, `rules/`, `skills/`, workflow-specific
+folders, and helper scripts) lives alongside whatever else is already there.
+
+**Invariant:** an installer copies `common/agent/**` and `<workflow>/agent/**`, and nothing else. A
+new file that should reach target repositories goes under one of those two; tooling and documentation
+for maintaining the workflow stay next to `onboarding.sh`. A file belongs in `common/agent/` when it
+names no workflow and no skill and needs nothing beyond `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`, and
+`project.md`; otherwise it stays in the workflow's `agent/`.
+
+### Rules and ticket systems
+
+`rules/` arrives from `common/agent/` and is additive: every file always applies. A skill reads the
+rule file it needs and applies it; it never delegates to another skill, which would turn a single file
+read into an agent round-trip. Because these files are replaced on every re-install, a project-specific
+deviation belongs in `project.md`, never in `rules/`.
+
+Ticket-backed workflows ship `ticket-systems/` instead. Its profiles are mutually exclusive: exactly
+one survives onboarding. Each profile gives the skills everything backend-specific — id format,
+fetching, creating, markup dialect, and its gotchas — so switching backends means adding a sibling
+profile and changing the line in `project.md` that names it. `architecture-driven-design` currently
+ships `local.md`, which keeps tickets as Markdown files under a `tickets/` folder in the target
+repository.
 
 ## Staying up to date
 
@@ -141,10 +179,6 @@ as the architecture notes an idea-driven POC accumulates) is exactly what the ne
    for the pattern) rather than through ad hoc agent-driven find/replace — that's what keeps later
    refreshes safe and idempotent.
 5. Add the new workflow to the table above.
-
-
-
-
 
 ## Installing it into a repository
 
