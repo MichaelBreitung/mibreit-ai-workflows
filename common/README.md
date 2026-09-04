@@ -1,8 +1,8 @@
 # Shared Workflow Payload
 
-`common/agent/**` is installed into a target repository by **every** workflow's `onboarding.sh`, which
-copies it *before* the workflow's own `agent/**`. Nothing outside `agent/` is ever shipped — this file
-is for maintainers of this repository.
+`common/agent/**` is installed into a target repository by `utils/onboard/onboarding.sh`, which
+copies it *before* the selected workflow's own `agent/**`. Nothing outside `agent/` is ever shipped —
+this file is for maintainers of this repository.
 
 ## What belongs here
 
@@ -10,7 +10,7 @@ Put a file in `common/agent/` when it
 
 - names no workflow and no workflow-specific skill, and
 - depends only on what every workflow provides: the pass-1 tokens `{{AGENT_ROOT}}` and
-  `{{GUIDELINES_FILE}}`, resolved by every installer, plus `{{AGENT_ROOT}}/project.md`.
+  `{{GUIDELINES_FILE}}`, resolved by the shared installer, plus `{{AGENT_ROOT}}/project.md`.
 
 Keep it under `<workflow>/agent/` when it leans on that workflow's loop, on one of its skills, or on a
 token only its `resolve-tokens.sh` resolves.
@@ -26,7 +26,7 @@ token only its `resolve-tokens.sh` resolves.
 
 ## Changing shared content
 
-- A change here reaches **every** onboarded repository on its next installer run. Check which skills
+- A change here reaches **every** onboarded repository on its next run of the shared installer. Check which skills
   read the file — the workflows reference it by path — before renaming or restructuring it.
 - Keep the relative path when moving a file between `common/agent/` and `<workflow>/agent/`. Both are
   flattened into the same agent root, so the move is invisible to target repositories — while a
