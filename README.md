@@ -62,7 +62,7 @@ tooling) stays at the workflow's root.
    ```
 
    This first pass installs one canonical payload into `.agents/` and creates the compatibility
-   symlinks agents need. It has no dependencies of its own.
+   compatibility entries agents need. It has no dependencies of its own.
 3. Start a **new** agent session inside your target repository and run the workflow's `onboarding`
    skill. This second pass reads your codebase, asks the questions the first pass couldn't answer
    (documentation layout, trunk branch, ticket system, etc.), and fills in the repo-specific
@@ -85,9 +85,13 @@ Skills are discovered under `.agents/skills/<name>/SKILL.md`. For agents without
 support, the skills table in the guidelines file lets the agent open a `SKILL.md` as a plain file.
 
 `.github/` may also contain unrelated GitHub config. The installer only adds the missing
-`copilot-instructions.md` symlink and never touches any other file there. The target filesystem must
-support symlinks; this includes Linux dev containers with mounted repositories, but not Windows
-filesystem mounts that force symlink emulation off.
+`copilot-instructions.md` compatibility entry and never touches any other file there. The installer
+prefers symlinks. When the target filesystem does not support them, it writes pointer files containing
+`Read .agents/AGENTS.md.` — the agent follows that one extra hop to the canonical instructions. This
+supports Linux dev containers with Windows-mounted repositories whose mount does not allow symlinks.
+
+**Open point:** the pointer-file fallback is implemented and accepted by the installer, but it has not
+yet been verified on a Windows mount without symlink support.
 
 **Invariant:** `utils/onboard/onboarding.sh` copies `common/agent/**` and `<workflow>/agent/**`, and
 nothing else. A new file that should reach target repositories goes under one of those two; tooling
@@ -131,8 +135,9 @@ repo-specific answers are never overwritten:
 - If the repository was already onboarded, the installer announces and confirms removal of
   inactive ticket-system profiles, then re-resolves the repository-specific tokens. A refresh
   never requires re-running the interview.
-- Existing compatibility links are left unchanged when they already point at `.agents/AGENTS.md`.
-  A hand-authored file at any compatibility path is refused rather than overwritten.
+- Existing compatibility entries are left unchanged when they are the expected symlink or the exact
+  `Read .agents/AGENTS.md.` pointer. A hand-authored file at any compatibility path is refused rather
+  than overwritten.
 
 ## Switching a repository to another workflow
 
@@ -233,10 +238,10 @@ On a refresh:
 - **Announced, not refused:** uncommitted changes in the agent root. They are listed with the rest of
   the consequences before the prompt, and the backup is then their only copy — there is no flag that
   skips the prompt.
-- **Refused:** an old agent-specific installation, a hand-written compatibility entry, or a target
-  filesystem that cannot create symlinks. A repository follows one canonical payload in `.agents/`.
-- **Left alone:** unrelated `.github/` content and compatibility symlinks that already point at
-  `.agents/AGENTS.md`.
+- **Refused:** an old agent-specific installation or a hand-written compatibility entry. A repository
+  follows one canonical payload in `.agents/`.
+- **Left alone:** unrelated `.github/` content and compatibility entries that are either the expected
+  symlink or the exact pointer file.
 
 Re-run the installer any time to pull generic updates into a repository; the repo-specific answers
 survive. If `token-mapping.json` already exists, the installer re-runs `resolve-tokens.sh` to reapply the tokens. Without

@@ -12,6 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 source "$SCRIPT_DIR/lib/die.sh"
+source "$SCRIPT_DIR/lib/agent_compatibility_entry.sh"
 source "$SCRIPT_DIR/lib/git_is_workspace_folder_dirty.sh"
 source "$SCRIPT_DIR/lib/workflow_id.sh"
 
@@ -75,11 +76,13 @@ echo "payload: common/agent + ${WORKFLOW_DIR#"$BASE_DIR"/}/agent"
 # ------------------------------------------------------------ canonical layout
 #
 # .agents/ is the only installed instruction payload. Agent-specific entries are
-# compatibility symlinks into it; they are never a second payload.
+# compatibility entries into it; they are never a second payload.
 
 AGENT_ROOT=".agents"
 GUIDELINES_FILE="AGENTS.md"
 DEST="$TARGET/$AGENT_ROOT"
+CANONICAL=".agents/AGENTS.md"
+POINTER_CONTENT="Read .agents/AGENTS.md."
 
 # Refuse an old agent-specific install rather than silently overwriting or
 # migrating it. Unrelated .github content is allowed as long as it does not own
@@ -91,22 +94,25 @@ for old_root in .github .claude; do
 migrate it manually to .agents/ before installing"
 done
 
-for link in .github/copilot-instructions.md CLAUDE.md AGENTS.md; do
-    [[ -e "$TARGET/$link" || -L "$TARGET/$link" ]] || continue
-    wanted="../.agents/AGENTS.md"
-    [[ "$link" != ".github/copilot-instructions.md" ]] && wanted=".agents/AGENTS.md"
-    [[ -L "$TARGET/$link" && "$(readlink "$TARGET/$link")" == "$wanted" ]] && continue
-    die "$link already exists and is not the expected .agents/ compatibility symlink
+# A supported existing entry is either the exact symlink or the exact pointer
+# file. Anything else may be hand-written by the target repository, so the
+# installer must not overwrite it.
+for entry_path in "$TARGET/.github/copilot-instructions.md" "$TARGET/CLAUDE.md" "$TARGET/AGENTS.md"; do
+    agent_compatibility_entry_is_supported "$TARGET" "$entry_path" "$CANONICAL" "$POINTER_CONTENT" && continue
+    die "${entry_path#"$TARGET"/} already exists and is not the expected compatibility symlink or pointer
 replace or move it manually, then re-run"
 done
 
-# Mounted repositories can disallow symlinks. Detect that before changing files.
+# Mounted repositories can disallow symlinks. Detect that before changing files
+# and fall back to one-hop pointer files that agents can follow.
 LINK_TEST="$TARGET/.agents-symlink-test.$$"
 if ! ln -s .agents "$LINK_TEST" 2>/dev/null; then
-    die "$TARGET does not support symlinks
-agent compatibility entries require symlink support"
+    COMPAT_MODE="pointer"
+    echo "symlinks are not supported here — compatibility entries will be pointer files"
+else
+    rm "$LINK_TEST"
+    COMPAT_MODE="symlink"
 fi
-rm "$LINK_TEST"
 # ---------------------------------------------------------- workflow identity
 
 [[ -f "$PAYLOAD/workflow.json" ]] || die "workflow identity not found: $WORKFLOW_AGENT/workflow.json
@@ -221,15 +227,9 @@ if [[ $REFRESH -eq 1 && -z "$INSTALLED_WORKFLOW" ]]; then
     printf '  '
     (cd "$PAYLOAD" && find . -type f | sed 's|^\./||' | sort | sed '$!s/$/, /' | tr -d '\n')
     printf '\n'
-if [[ ! -e "$TARGET/.github/copilot-instructions.md" ]]; then
-    echo "A new compatibility symlink will also be written: .github/copilot-instructions.md"
-fi
-if [[ ! -e "$TARGET/CLAUDE.md" ]]; then
-    echo "A new compatibility symlink will also be written: CLAUDE.md"
-fi
-if [[ ! -e "$TARGET/AGENTS.md" ]]; then
-    echo "A new compatibility symlink will also be written: AGENTS.md"
-fi
+for entry_path in "$TARGET/.github/copilot-instructions.md" "$TARGET/CLAUDE.md" "$TARGET/AGENTS.md"; do
+    [[ -e "$entry_path" || -L "$entry_path" ]] || echo "A new compatibility entry will also be written: ${entry_path#"$TARGET"/}"
+done
     read -r -p "continue? [y/N]: " reply
     [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
 fi
@@ -283,20 +283,10 @@ fi
 
 # Agent compatibility entries point at one canonical payload. The installer has
 # already refused anything that exists at these paths unless it is the expected
-# symlink, so only absent links are created here.
-if [[ ! -e "$TARGET/.github/copilot-instructions.md" ]]; then
-    mkdir -p "$TARGET/.github"
-    ln -s ../.agents/AGENTS.md "$TARGET/.github/copilot-instructions.md"
-    echo "wrote compatibility symlink: .github/copilot-instructions.md"
-fi
-if [[ ! -e "$TARGET/CLAUDE.md" ]]; then
-    ln -s .agents/AGENTS.md "$TARGET/CLAUDE.md"
-    echo "wrote compatibility symlink: CLAUDE.md"
-fi
-if [[ ! -e "$TARGET/AGENTS.md" ]]; then
-    ln -s .agents/AGENTS.md "$TARGET/AGENTS.md"
-    echo "wrote compatibility symlink: AGENTS.md"
-fi
+# symlink or pointer, so only absent entries are created here.
+agent_compatibility_entry_make "$TARGET" "$TARGET/.github/copilot-instructions.md" "$CANONICAL" "$POINTER_CONTENT"
+agent_compatibility_entry_make "$TARGET" "$TARGET/CLAUDE.md" "$CANONICAL" "$POINTER_CONTENT"
+agent_compatibility_entry_make "$TARGET" "$TARGET/AGENTS.md" "$CANONICAL" "$POINTER_CONTENT"
 
 
 # ------------------------------------------------------- repository token refresh
