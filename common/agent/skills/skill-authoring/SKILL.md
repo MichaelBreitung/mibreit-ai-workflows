@@ -1,7 +1,7 @@
 ---
 name: skill-authoring
 description:
-  Author or revise a skill for this repository under {{AGENT_ROOT}}/skills/<skill-name>/SKILL.md, matching the conventions of the skills the installed workflow already ships. Use when a repeatable task deserves its own skill, when reworking an existing SKILL.md, or when reviewing whether a skill is well formed.
+  Author or revise a skill for this repository under .agents/skills/<skill-name>/SKILL.md, matching the conventions of the skills the installed workflow already ships. Use when a repeatable task deserves its own skill, when reworking an existing SKILL.md, or when reviewing whether a skill is well formed.
 disable-model-invocation: true
 ---
 
@@ -23,13 +23,13 @@ Use this skill when the user asks to:
 
 Read, in this order:
 
-1. `{{AGENT_ROOT}}/project.md` — the repository's own answers (documentation map, ticket system,
+1. `.agents/project.md` — the repository's own answers (documentation map, ticket system,
    local skills). Everything repository-specific comes from here.
-2. `{{GUIDELINES_FILE}}` — the main agent instructions, including the skills table.
-3. Two existing skills under `{{AGENT_ROOT}}/skills/` — take their voice, section order, and level
+2. `AGENTS.md` — the main agent instructions, including the skills table.
+3. Two existing skills under `.agents/skills/` — take their voice, section order, and level
    of detail as the template.
 
-If `{{AGENT_ROOT}}/project.md` still contains `{{` placeholders, stop and tell the user the
+If `.agents/project.md` still contains `{{` placeholders, stop and tell the user the
 repository is not onboarded yet; offer the `onboarding` skill first.
 
 ### Step 1 — Clarify the skill's contract
@@ -44,10 +44,10 @@ Answer these from the repository; ask the user a targeted question for each one 
 
 ### Step 2 — Place the skill
 
-- One directory per skill: `{{AGENT_ROOT}}/skills/<skill-name>/SKILL.md`.
+- One directory per skill: `.agents/skills/<skill-name>/SKILL.md`.
 - Name it lowercase and hyphenated, after the step it performs (`ticket-draft`, `final-review`).
 - Keep material only this skill needs in its own directory; put knowledge two or more skills read
-  into `{{AGENT_ROOT}}/rules/<topic>.md` and reference it by path from each skill.
+  into `.agents/rules/<topic>.md` and reference it by path from each skill.
 
 ### Step 3 — Write the SKILL.md
 
@@ -86,14 +86,14 @@ the directory name exactly. Add or drop the rest as the skill needs.
 
 ### Step 4 — Read repository facts from project.md
 
-Point at `{{AGENT_ROOT}}/project.md` for anything specific to this repository — documentation root,
+Point at `.agents/project.md` for anything specific to this repository — documentation root,
 trunk branch, ticket system, build and test commands. That keeps the skill correct when those answers
 change, and it is where the workflow already records them.
 
 ### Step 5 — Decide whether the skill is loop-driven or user-invoked
 
 A skill the loop reaches on its own (the next step after another skill, or a natural language request
-matching its description) is discoverable: list it in the skills table in `{{GUIDELINES_FILE}}`.
+matching its description) is discoverable: list it in the skills table in `AGENTS.md`.
 
 A skill the developer must invoke by name on purpose — it makes a decision belonging to the developer,
 not a step of the loop (`skill-authoring`, `kiss-text`, `mermaid-fix` are examples) — add
@@ -102,10 +102,10 @@ in the workflow's `README.md`, which documents everything shipped regardless of 
 
 ### Step 6 — Register the skill
 
-- Record the new skill in `{{AGENT_ROOT}}/project.md`, in the section that lists this repository's
+- Record the new skill in `.agents/project.md`, in the section that lists this repository's
   local skills. `project.md` survives every workflow update, so a skill listed there stays visible
   after a refresh.
-- Unless Step 5 marked it user-invoked, also add it to the skills table in `{{GUIDELINES_FILE}}` so
+- Unless Step 5 marked it user-invoked, also add it to the skills table in `AGENTS.md` so
   agents without native skill discovery can open it as a plain file. Expect a workflow refresh to
   replace that table — `project.md` is the durable record.
 - Start a new agent session and confirm the agent lists the skill before using it.
@@ -115,7 +115,7 @@ in the workflow's `README.md`, which documents everything shipped regardless of 
 - [ ] `description` alone is enough for an agent to decide correctly whether to load the skill, and
       does not restate what the Workflow section already covers.
 - [ ] Frontmatter `name` == directory name.
-- [ ] Every repository fact is read from `{{AGENT_ROOT}}/project.md` or a rules file.
+- [ ] Every repository fact is read from `.agents/project.md` or a rules file.
 - [ ] Shared knowledge lives in one file that the skill references by path.
 - [ ] The skill names the neighbour or rules file that owns the adjacent concern.
 - [ ] Every missing input leads to a targeted question or a clean stop pointing at `onboarding`.
@@ -132,7 +132,7 @@ rule phrased as a prohibition leaves the agent to invent the alternative.
 | Reach for this | Instead of this |
 |---|---|
 | "Write a targeted step-by-step guide the agent can act on." | "Don't add explanation that is irrelevant for an agent." |
-| "Read the path from `{{AGENT_ROOT}}/project.md`." | "Never hardcode paths." |
+| "Read the path from `.agents/project.md`." | "Never hardcode paths." |
 | "Ask one targeted question per missing input, then start." | "Don't guess missing input." |
 | "Run the build command recorded in `project.md` before reporting done." | "Don't claim success without building." |
 
@@ -147,7 +147,7 @@ to the repository's `README.md`, where the human audience is.
 
 | Keep it | Because |
 |---|---|
-| a reason that says why one mechanism is not enough (`{{AGENT_ROOT}}/rules/mermaid-diagrams.md` needs both the style block and per-node classes) | without it the agent applies one, sees no effect, and reports done |
+| a reason that says why one mechanism is not enough (`.agents/rules/mermaid-diagrams.md` needs both the style block and per-node classes) | without it the agent applies one, sees no effect, and reports done |
 | a gotcha that names the mechanism ("the renderer turns every newline into a literal line break") | the mechanism lets the agent apply the rule to a case the list does not cover |
 | a derivation the agent must act on ("…therefore the trunk branch never has an active feature") | the conclusion is a rule the agent would otherwise have to guess |
 

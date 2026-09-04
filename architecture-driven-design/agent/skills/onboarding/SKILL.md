@@ -131,7 +131,7 @@ block in place, keeping the surrounding prose and table structure.
 ## Step 6 — Run `resolve-tokens.sh`
 
 ```
-bash {{AGENT_ROOT}}/resolve-tokens.sh {{AGENT_ROOT}}
+bash .agents/resolve-tokens.sh .agents
 ```
 
 This substitutes the five simple tokens across every file in the agent root — deterministically,
@@ -171,4 +171,3 @@ commit. Then stop — onboarding does not roll into the first task.
   `token-mapping.json` already exists — re-prunes the ticket-system profiles and re-runs
   `resolve-tokens.sh` automatically. Re-run this skill only if that refresh introduced new placeholders
   or if a convention actually changed.
-

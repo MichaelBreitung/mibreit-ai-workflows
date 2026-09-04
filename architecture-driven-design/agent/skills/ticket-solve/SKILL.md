@@ -18,7 +18,7 @@ Use this skill when the user asks to:
 
 ### Step 0 — Load the ticket system profile
 
-Everything system-specific — what a ticket id looks like, how a ticket is fetched, where drafts are stored, which markup dialect applies — lives in the **ticket system profile** named by `{{AGENT_ROOT}}/project.md` as `{{TICKET_PROFILE}}` (e.g. `{{AGENT_ROOT}}/ticket-systems/local.md`). Read it before Step 1 and follow it verbatim.
+Everything system-specific — what a ticket id looks like, how a ticket is fetched, where drafts are stored, which markup dialect applies — lives in the **ticket system profile** named by `.agents/project.md` as `{{TICKET_PROFILE}}` (e.g. `.agents/ticket-systems/local.md`). Read it before Step 1 and follow it verbatim.
 
 The rest of this skill is system-agnostic: it assumes only that a ticket has an id and a description with the sections listed in Step 2. Never hardcode a CLI call, markup dialect, or field name here — if something is missing, extend the profile, not this skill.
 
@@ -44,14 +44,14 @@ Parse the returned sections:
 
 **3a — Write the working memory. This is the first action of implementation, before anything else.**
 
-Read `{{AGENT_ROOT}}/context/current-feature.md` (see `{{AGENT_ROOT}}/context/INSTRUCTIONS.md`) and decide:
+Read `.agents/context/current-feature.md` (see `.agents/context/INSTRUCTIONS.md`) and decide:
 - It already tracks **this** ticket → resume from the recorded plan, answers, and progress; do not restart it.
 - It is the skeleton → this is a fresh feature; fill it in.
 - It tracks a **different** ticket → you are probably on the wrong branch; stop and check with the user before overwriting.
 
-Then **change the file**: propose the filled-in `{{AGENT_ROOT}}/context/current-feature.md` as a change, containing the ticket id, the branch (`git rev-parse --abbrev-ref HEAD`), the goal, a first build plan, and every open question.
+Then **change the file**: propose the filled-in `.agents/context/current-feature.md` as a change, containing the ticket id, the branch (`git rev-parse --abbrev-ref HEAD`), the goal, a first build plan, and every open question.
 
-This sub-step is not satisfied by reading the file, by noting that it is empty, or by presenting the plan and the questions in chat. Only a proposed change to `{{AGENT_ROOT}}/context/current-feature.md` completes it. Do not proceed to 3b, Step 4, or Step 5, and do not propose any code change, until that write has been proposed.
+This sub-step is not satisfied by reading the file, by noting that it is empty, or by presenting the plan and the questions in chat. Only a proposed change to `.agents/context/current-feature.md` completes it. Do not proceed to 3b, Step 4, or Step 5, and do not propose any code change, until that write has been proposed.
 
 Write the plan even while it is still provisional — it is a working document and later steps will refine it. A rough plan in the file is worth more than a polished plan in chat, because only the file survives a lost context.
 
@@ -94,14 +94,14 @@ Once the ticket is understood, clarified, and verified against the current code:
 If the fix touches only one file, propose it directly as a change.
 
 If the fix spans multiple files, go step by step instead of proposing everything at once:
-1. The build plan confirmed in Step 3c **is** the plan — do not present a second one in chat and do not ask for approval twice. If Step 4 changed what you intend to touch, propose the corrected plan into `{{AGENT_ROOT}}/context/current-feature.md` and have that correction confirmed before touching any file.
+1. The build plan confirmed in Step 3c **is** the plan — do not present a second one in chat and do not ask for approval twice. If Step 4 changed what you intend to touch, propose the corrected plan into `.agents/context/current-feature.md` and have that correction confirmed before touching any file.
 2. Then work through the list one file at a time — propose the change for a file, and only move to the next file once that one is addressed. Tick off each step in the working memory as it lands, and record any decision taken or problem spotted along the way.
 
 Keep the working memory current for the rest of the feature: it is what lets a compacted or fresh session resume without re-deriving the plan. Update it when state actually changes — not after every tool call — and commit it on the feature branch along with the code it describes, so a branch switch doesn't lose it.
 
-When the feature is complete, the loop's **Reconcile** step promotes what is still provisional: decisions into the relevant `{{DOC_ROOT}}` file (and `README.md` if developer- or operator-facing behaviour changed), flagged findings into tickets via `ticket-draft`. Once promoted, reset `{{AGENT_ROOT}}/context/current-feature.md` to its skeleton and commit that reset — it is the last commit before `final-review` and merge, so that `{{TRUNK_BRANCH}}` never carries an active feature.
+When the feature is complete, the loop's **Reconcile** step promotes what is still provisional: decisions into the relevant `{{DOC_ROOT}}` file (and `README.md` if developer- or operator-facing behaviour changed), flagged findings into tickets via `ticket-draft`. Once promoted, reset `.agents/context/current-feature.md` to its skeleton and commit that reset — it is the last commit before `final-review` and merge, so that `{{TRUNK_BRANCH}}` never carries an active feature.
 
-Propose each fix as a change, following the coding rules in `{{AGENT_ROOT}}/{{GUIDELINES_FILE}}`.
+Propose each fix as a change, following the coding rules in `.agents/AGENTS.md`.
 
 ## Notes
 

@@ -28,9 +28,9 @@ Use this skill when the user asks to:
 
 ## Step 0 — Load what is being closed
 
-- Read `{{AGENT_ROOT}}/context/current-slice.md`. If it is the skeleton, there is nothing to review —
+- Read `.agents/context/current-slice.md`. If it is the skeleton, there is nothing to review —
   say so and offer `slice-plan`.
-- Read `{{AGENT_ROOT}}/project.md` for the run commands and the vision document path, the vision
+- Read `.agents/project.md` for the run commands and the vision document path, the vision
   document itself, and the existing files under `{{DOC_ROOT}}/architecture-notes/`.
 
 ## Step 1 — Run the demo with the developer
@@ -68,7 +68,7 @@ Keep this to a short conversation, and record the developer's own words rather t
 ## Step 4 — Promote into the architecture notes
 
 Write what is still only in the working memory into `{{DOC_ROOT}}/architecture-notes/`, exactly as
-`{{AGENT_ROOT}}/rules/architecture-notes.md` prescribes:
+`.agents/rules/architecture-notes.md` prescribes:
 
 | From the working memory | To |
 |---|---|
@@ -86,7 +86,7 @@ Write what is still only in the working memory into `{{DOC_ROOT}}/architecture-n
 
 ## Step 5 — Reset and commit
 
-- Reset `{{AGENT_ROOT}}/context/current-slice.md` to the shipped skeleton, and commit that reset **last**
+- Reset `.agents/context/current-slice.md` to the shipped skeleton, and commit that reset **last**
   — so the merged branch carries no working memory and `{{TRUNK_BRANCH}}` never has a slice in flight.
 - Recommend merging the slice branch into `{{TRUNK_BRANCH}}`; for an abandoned slice, recommend
   discarding the branch — the promotions from Steps 3 and 4 are what survives it.

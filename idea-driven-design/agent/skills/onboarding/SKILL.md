@@ -112,7 +112,7 @@ block in place, keeping the surrounding prose and table structure.
 ## Step 5 — Run `resolve-tokens.sh`
 
 ```
-bash {{AGENT_ROOT}}/resolve-tokens.sh {{AGENT_ROOT}}
+bash .agents/resolve-tokens.sh .agents
 ```
 
 This substitutes the five simple tokens across every file in the agent root — deterministically, from
@@ -154,4 +154,3 @@ the developer at it, and stop — onboarding does not roll into the first task.
 - Re-running `onboarding.sh` later refreshes the generic files, preserves `project.md`, and — if
   `token-mapping.json` already exists — re-runs `resolve-tokens.sh` automatically. Re-run this 
   skill only if that refresh introduced new placeholders or if a convention actually changed.
-

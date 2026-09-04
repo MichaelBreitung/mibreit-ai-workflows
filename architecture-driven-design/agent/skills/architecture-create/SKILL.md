@@ -58,7 +58,7 @@ Choose the file layout that fits the discovered structure, then **confirm it wit
 Give each file a **single, non-overlapping scope**. Content must not be duplicated across files;
 cross-references link them. Each file is arc42-compliant in its own right.
 
-Once the user has confirmed the map, **record it in `{{AGENT_ROOT}}/project.md`** as the documentation
+Once the user has confirmed the map, **record it in `.agents/project.md`** as the documentation
 map — a `| File | Scope |` table, resolving the `ONBOARD:doc-map` marker if it is still open. Every
 other skill reads the map from there rather than rediscovering it, so the map is not finished until it
 is written down.
@@ -79,9 +79,9 @@ If the user cannot answer something, record it as `> ⚠️ TODO: verify` rather
 
 ## Step 4 — Draft the arc42 skeleton
 
-Read `{{AGENT_ROOT}}/rules/mermaid-diagrams.md` and apply it directly to every diagram in every doc
+Read `.agents/rules/mermaid-diagrams.md` and apply it directly to every diagram in every doc
 — it is shared with the other skills that touch diagrams, which is what keeps every diagram in the
-project consistent. If `{{AGENT_ROOT}}/project.md` records a project palette, it overrides the
+project consistent. If `.agents/project.md` records a project palette, it overrides the
 default there.
 
 The one requirement specific to doc files: the rule file's `<style>` block goes at the very top of
@@ -134,7 +134,7 @@ pass**:
 - Establish the **primary glossary** in the system-level (or single) doc's §12; component docs add
   component-local terms in their own §12. Define each term once and reuse it.
 - Give every item in §9 (Architecture Decisions), §10 (Quality Requirements), and §11 (Risks and
-  Technical Debt) a stable ID. Read `{{AGENT_ROOT}}/rules/architecture-doc-ids.md` and apply it directly —
+  Technical Debt) a stable ID. Read `.agents/rules/architecture-doc-ids.md` and apply it directly —
   it defines the prefixes, the per-document scoping, the anchor format, and the stability rules; do
   not restate it here.
 
@@ -163,10 +163,10 @@ deleting its heading.
   docs brittle. Describe behaviour and responsibility at the module/component level. When a name must
   appear (package name, named concept, established module boundary), use it exactly as in the code.
 - **Diagrams:** use Mermaid; add a diagram only where it adds clarity over prose. Apply
-  `{{AGENT_ROOT}}/rules/mermaid-diagrams.md` for the palette, the `<style>` block, and the
+  `.agents/rules/mermaid-diagrams.md` for the palette, the `<style>` block, and the
   per-diagram templates.
 - **Technical Debt, Architecture Decisions, Quality Requirements:** use the stable ID scheme in
-  `{{AGENT_ROOT}}/rules/architecture-doc-ids.md` — never reorder or reuse an ID.
+  `.agents/rules/architecture-doc-ids.md` — never reorder or reuse an ID.
 
 **Style block** — every doc file starts with the standard `<style>` block from Step 4, verbatim,
 identical, and unmodified across all docs. External reference URLs should be real links; flag any

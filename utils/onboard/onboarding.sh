@@ -19,12 +19,10 @@ usage() {
     cat <<'EOF'
 Install the agent instruction set into a target repository.
 
-Usage: onboarding.sh [-w ADD|IDD] [-a copilot|claude|codex] [TARGET_REPO]
+Usage: onboarding.sh [-w ADD|IDD] [TARGET_REPO]
 
 Options:
   -w, --workflow <name>  workflow to install (ADD or IDD). Default is ADD.
-  -a, --agent <name>     agent to install for: copilot, claude or codex.
-                         Asked interactively when omitted.
   -h, --help             show this message.
 
 Arguments:
@@ -39,12 +37,10 @@ EOF
 }
 
 WORKFLOW="ADD"
-AGENT=""
 TARGET="."
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -w|--workflow) WORKFLOW="${2:-}"; shift 2 ;;
-        -a|--agent)    AGENT="${2:-}"; shift 2 ;;
         -h|--help)     usage 0 ;;
         -*)            echo "unknown option: $1" >&2; usage 1 ;;
         *)             TARGET="$1"; shift ;;
@@ -76,42 +72,41 @@ cp -R "$WORKFLOW_AGENT/." "$PAYLOAD/"
 echo "payload: common/agent + ${WORKFLOW_DIR#"$BASE_DIR"/}/agent"
 
 
-# ---------------------------------------------------------------- agent layout
+# ------------------------------------------------------------ canonical layout
+#
+# .agents/ is the only installed instruction payload. Agent-specific entries are
+# compatibility symlinks into it; they are never a second payload.
 
-if [[ -z "$AGENT" ]]; then
-    echo "Which agent is this instruction set for?"
-    echo "  1) copilot   -> .github/copilot-instructions.md"
-    echo "  2) claude    -> .claude/CLAUDE.md   + CLAUDE.md pointer"
-    echo "  3) codex     -> .agents/AGENTS.md   + AGENTS.md pointer"
-    read -r -p "choice [1]: " choice
-    case "${choice:-1}" in
-        1|copilot) AGENT=copilot ;;
-        2|claude)  AGENT=claude ;;
-        3|codex)   AGENT=codex ;;
-        *) die "invalid choice: $choice" ;;
-    esac
-fi
-
-case "$AGENT" in
-    copilot) AGENT_ROOT=".github";  GUIDELINES_FILE="copilot-instructions.md"; POINTER="" ;;
-    claude)  AGENT_ROOT=".claude";  GUIDELINES_FILE="CLAUDE.md";               POINTER="CLAUDE.md" ;;
-    codex)   AGENT_ROOT=".agents";  GUIDELINES_FILE="AGENTS.md";               POINTER="AGENTS.md" ;;
-    *) die "unsupported agent: $AGENT (expected copilot, claude or codex)" ;;
-esac
-
-# A repository follows one workflow, in one agent root. A second root would leave
-# two instruction sets behind with nothing to say which one the agent follows.
-# Stop and let the developer choose.
-for other_root in .github .claude .agents; do
-    [[ "$other_root" == "$AGENT_ROOT" ]] && continue
-    [[ -d "$TARGET/$other_root" ]] || continue
-    die "$other_root/ already exists in the target repository
-install into that one instead (-a), or delete it first"
-done
-
+AGENT_ROOT=".agents"
+GUIDELINES_FILE="AGENTS.md"
 DEST="$TARGET/$AGENT_ROOT"
 
+# Refuse an old agent-specific install rather than silently overwriting or
+# migrating it. Unrelated .github content is allowed as long as it does not own
+# the compatibility filename.
+for old_root in .github .claude; do
+    [[ -f "$TARGET/$old_root/workflow.json" ]] || continue
+    old_workflow="$(workflow_id "$TARGET/$old_root/workflow.json")"
+    die "$old_root/ is an existing agent-specific installation${old_workflow:+ of '$old_workflow'}
+migrate it manually to .agents/ before installing"
+done
 
+for link in .github/copilot-instructions.md CLAUDE.md AGENTS.md; do
+    [[ -e "$TARGET/$link" || -L "$TARGET/$link" ]] || continue
+    wanted="../.agents/AGENTS.md"
+    [[ "$link" != ".github/copilot-instructions.md" ]] && wanted=".agents/AGENTS.md"
+    [[ -L "$TARGET/$link" && "$(readlink "$TARGET/$link")" == "$wanted" ]] && continue
+    die "$link already exists and is not the expected .agents/ compatibility symlink
+replace or move it manually, then re-run"
+done
+
+# Mounted repositories can disallow symlinks. Detect that before changing files.
+LINK_TEST="$TARGET/.agents-symlink-test.$$"
+if ! ln -s .agents "$LINK_TEST" 2>/dev/null; then
+    die "$TARGET does not support symlinks
+agent compatibility entries require symlink support"
+fi
+rm "$LINK_TEST"
 # ---------------------------------------------------------- workflow identity
 
 [[ -f "$PAYLOAD/workflow.json" ]] || die "workflow identity not found: $WORKFLOW_AGENT/workflow.json
@@ -226,9 +221,15 @@ if [[ $REFRESH -eq 1 && -z "$INSTALLED_WORKFLOW" ]]; then
     printf '  '
     (cd "$PAYLOAD" && find . -type f | sed 's|^\./||' | sort | sed '$!s/$/, /' | tr -d '\n')
     printf '\n'
-    if [[ -n "$POINTER" && ! -e "$TARGET/$POINTER" ]]; then
-        echo "A new repo-root pointer will also be written: $POINTER"
-    fi
+if [[ ! -e "$TARGET/.github/copilot-instructions.md" ]]; then
+    echo "A new compatibility symlink will also be written: .github/copilot-instructions.md"
+fi
+if [[ ! -e "$TARGET/CLAUDE.md" ]]; then
+    echo "A new compatibility symlink will also be written: CLAUDE.md"
+fi
+if [[ ! -e "$TARGET/AGENTS.md" ]]; then
+    echo "A new compatibility symlink will also be written: AGENTS.md"
+fi
     read -r -p "continue? [y/N]: " reply
     [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
 fi
@@ -280,35 +281,22 @@ if [[ ${#PRUNE[@]} -gt 0 ]]; then
     find "$DEST/ticket-systems" -type d -empty -delete 2>/dev/null || true
 fi
 
-# The guidelines file is what the agent actually loads, so its name is dictated
-# by the agent, not by us.
-if [[ "$GUIDELINES_FILE" != "guidelines/AGENTS.md" ]]; then
-    mkdir -p "$DEST/$(dirname "$GUIDELINES_FILE")"
-    mv "$DEST/guidelines/AGENTS.md" "$DEST/$GUIDELINES_FILE"
-    rmdir "$DEST/guidelines" 2>/dev/null || true
+# Agent compatibility entries point at one canonical payload. The installer has
+# already refused anything that exists at these paths unless it is the expected
+# symlink, so only absent links are created here.
+if [[ ! -e "$TARGET/.github/copilot-instructions.md" ]]; then
+    mkdir -p "$TARGET/.github"
+    ln -s ../.agents/AGENTS.md "$TARGET/.github/copilot-instructions.md"
+    echo "wrote compatibility symlink: .github/copilot-instructions.md"
 fi
-
-# A repo-root pointer registers the instructions with agents that only read the
-# repository root. An existing file is never touched — it may be hand-written.
-if [[ -n "$POINTER" ]]; then
-    if [[ -e "$TARGET/$POINTER" ]]; then
-        echo "note: $POINTER already exists in the repo root — left untouched;"
-        echo "      make sure it points at $AGENT_ROOT/$GUIDELINES_FILE"
-    else
-        printf 'Read [%s](%s)\n' "$GUIDELINES_FILE" "$AGENT_ROOT/$GUIDELINES_FILE" > "$TARGET/$POINTER"
-        echo "wrote pointer: $POINTER"
-    fi
+if [[ ! -e "$TARGET/CLAUDE.md" ]]; then
+    ln -s .agents/AGENTS.md "$TARGET/CLAUDE.md"
+    echo "wrote compatibility symlink: CLAUDE.md"
 fi
-
-
-# ------------------------------------------------------------------ substitute
-
-while IFS= read -r file; do
-    sed -i \
-        -e "s|{{AGENT_ROOT}}|$AGENT_ROOT|g" \
-        -e "s|{{GUIDELINES_FILE}}|$GUIDELINES_FILE|g" \
-        "$file"
-done < <(find "$DEST" -type f -name '*.md')
+if [[ ! -e "$TARGET/AGENTS.md" ]]; then
+    ln -s .agents/AGENTS.md "$TARGET/AGENTS.md"
+    echo "wrote compatibility symlink: AGENTS.md"
+fi
 
 
 # ------------------------------------------------------- repository token refresh
@@ -326,17 +314,13 @@ fi
 
 # ---------------------------------------------------------------- verification
 
-leftover="$(grep -rl -e '{{AGENT_ROOT}}' -e '{{GUIDELINES_FILE}}' "$DEST" || true)"
-[[ -z "$leftover" ]] || die "agent-layout placeholders left unresolved in:
-$leftover"
-
 echo
 if [[ $SWITCH -eq 1 ]]; then
-    echo "Switched $AGENT_ROOT/ from '$INSTALLED_WORKFLOW' to '$NEW_WORKFLOW' for $AGENT."
+    echo "Switched $AGENT_ROOT/ from '$INSTALLED_WORKFLOW' to '$NEW_WORKFLOW'."
     echo "The previous install is in ${BACKUP#"$TARGET"/} — it still holds the old"
     echo "project.md and token-mapping.json to look values up in while onboarding."
 else
-    echo "Installed the agent instruction set into $AGENT_ROOT/ for $AGENT."
+    echo "Installed the agent instruction set into $AGENT_ROOT/."
 fi
 if [[ $REFRESHED -eq 1 ]]; then
     echo "Repository tokens were already resolved once — refreshed them automatically."

@@ -17,7 +17,7 @@ Use this skill when the user asks to:
 
 ## Documentation Map
 
-The documentation map — which file in `{{DOC_ROOT}}` owns which scope — is defined in `{{AGENT_ROOT}}/project.md`. Read it first and treat it as binding: each file has a clear scope, and content is never moved between files.
+The documentation map — which file in `{{DOC_ROOT}}` owns which scope — is defined in `.agents/project.md`. Read it first and treat it as binding: each file has a clear scope, and content is never moved between files.
 
 Do not duplicate the map here; if it is missing or wrong, fix it in `project.md` rather than working around it.
 
@@ -101,8 +101,8 @@ Propose changes only to the affected section(s). Propose one change per file tou
 - Declarative present tense: "The middleware routes requests to…", not "The middleware will route…"
 - Naming: avoid specific file paths, class names, and function names — these change frequently and make the documentation brittle. Describe behaviour and responsibility at the module or component level instead. When a name must appear (e.g. a package name, a named concept, or an established module boundary), use it exactly as it appears in the code — do not paraphrase or invent a name.
 - Glossary: the primary glossary lives in the system-level document's `§12` (see the documentation map). Each component doc adds component-local terms in its own `§12`. Before introducing a term, check whether it is already defined there and use the established term. When describing something genuinely new that would benefit from a definition, add it to the appropriate glossary section rather than coining an ADR-hoc phrase inline.
-- Diagrams: update existing Mermaid diagrams in place when they are wrong. Add a new diagram only if one is clearly missing and a diagram is the right representation; prose is preferred when a diagram would not add clarity. Any diagram you add or edit must follow `{{AGENT_ROOT}}/rules/mermaid-diagrams.md` — read that file and apply it directly; it is the single source of truth for the `<style>` block, the palette, and the per-diagram templates, and is shared with the other skills that touch diagrams. If `{{AGENT_ROOT}}/project.md` records a project palette, it overrides the default there.
-- Technical Debt, Architecture Decisions, Quality Requirements entries: follow the stable ID scheme in `{{AGENT_ROOT}}/rules/architecture-doc-ids.md` — read it and apply directly. When adding, removing, or resolving an entry, never renumber or reorder existing IDs and never reuse a retired one.
+- Diagrams: update existing Mermaid diagrams in place when they are wrong. Add a new diagram only if one is clearly missing and a diagram is the right representation; prose is preferred when a diagram would not add clarity. Any diagram you add or edit must follow `.agents/rules/mermaid-diagrams.md` — read that file and apply it directly; it is the single source of truth for the `<style>` block, the palette, and the per-diagram templates, and is shared with the other skills that touch diagrams. If `.agents/project.md` records a project palette, it overrides the default there.
+- Technical Debt, Architecture Decisions, Quality Requirements entries: follow the stable ID scheme in `.agents/rules/architecture-doc-ids.md` — read it and apply directly. When adding, removing, or resolving an entry, never renumber or reorder existing IDs and never reuse a retired one.
 
 **What not to change**
 - CSS style blocks at the top of each file — leave them untouched.

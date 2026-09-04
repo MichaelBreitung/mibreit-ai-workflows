@@ -35,7 +35,7 @@ about this workflow — can place the content without being told:
 
 ## IDs and entry format
 
-Apply `{{AGENT_ROOT}}/rules/architecture-doc-ids.md` directly: it owns the `ADR-`/`Q-`/`TD-` prefixes,
+Apply `.agents/rules/architecture-doc-ids.md` directly: it owns the `ADR-`/`Q-`/`TD-` prefixes,
 the level-4 heading that contains only the ID, the quality-goal table shape, and the never-renumber
 rule. Two additions specific to the notes:
 

@@ -37,7 +37,7 @@ Unanswered questions block the steps that depend on them. Keep them listed until
 ## Decisions to take
 
 Choices the build forces. Once taken, the entry moves to
-`{{DOC_ROOT}}/architecture-notes/decisions.md` per `{{AGENT_ROOT}}/rules/architecture-notes.md`.
+`{{DOC_ROOT}}/architecture-notes/decisions.md` per `.agents/rules/architecture-notes.md`.
 
 - Choice — options, and what each one costs
 
