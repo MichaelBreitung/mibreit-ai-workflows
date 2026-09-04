@@ -9,7 +9,7 @@ description:
 Write skills for the workflows in this repository so that every one of them reads the same,
 resolves the same tokens, and installs cleanly into a target repository.
 
-This skill is a maintainer skill: it lives in `.github/skills/` and is *not* shipped to target
+This skill is a maintainer skill: it lives in `.agents/skills/` and is *not* shipped to target
 repositories. The skills it produces live under `<workflow>/agent/skills/` and *are* shipped.
 
 ## When to Activate
@@ -22,7 +22,7 @@ Use this skill when the user asks to:
 
 ## Before You Write
 
-1. **Read `.github/copilot-instructions.md`** — the general working agreement for this repository.
+1. **Read `AGENTS.md`** — the general working agreement for this repository.
 2. **Read the workflow's `README.md`** (e.g. `architecture-driven-design/README.md`) to see the loop
    the new skill has to fit into, and which skills already exist.
 3. **Read two or three neighbouring skills** in the same workflow, for example

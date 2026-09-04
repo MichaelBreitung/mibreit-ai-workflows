@@ -8,7 +8,7 @@ Each workflow (`architecture-driven-design/onboarding.sh`, `idea-driven-design/o
 its own near-complete copy of the installer: payload assembly, agent-layout resolution,
 workflow-identity/switch detection, dirty-root warnings, backup-and-write, token substitution, and the
 final verification. The scripts are meant to stay in lockstep (see
-[.github/copilot-instructions.md](../../.github/copilot-instructions.md)'s *Refresh vs switch*
+[AGENTS.md](../../AGENTS.md)'s *Refresh vs switch*
 section), but nothing enforces that — in a previous session we had to port the switch-detection logic from
 `idea-driven-design/onboarding.sh` into `architecture-driven-design/onboarding.sh` by hand, and the two
 had already drifted once (the `--force`-and-die pattern vs. warn-only). Every future behavior change to
@@ -34,17 +34,17 @@ implementation:
 
 ## Acceptance Criteria
 
-- [ ] A single, modular bash implementation under `/utils` drives onboarding for every workflow — no
+- [x] A single, modular bash implementation under `/utils` drives onboarding for every workflow — no
   workflow-specific installer logic duplicated outside its own `agent/` payload.
-- [ ] New CLI usage is documented in the root `README.md`. The workflow's own `READMEs`should only reference it and not duplicate the instructions
-- [ ] Refresh and switch behavior (including the second-agent-root refusal and warn-only dirty check)
+- [x] New CLI usage is documented in the root `README.md`. The workflow's own `READMEs`should only reference it and not duplicate the instructions
+- [x] Refresh and switch behavior (including the second-agent-root refusal and warn-only dirty check)
   is implemented once and covers both existing workflows identically.
-- [ ] Adding a new workflow needs no new installer code — only its `agent/**` payload and
+- [x] Adding a new workflow needs no new installer code — only its `agent/**` payload and
   `workflow.json`.
-- [ ] `.github/copilot-instructions.md`'s *Structure of a workflow* and *Refresh vs switch* sections
+- [x] `AGENTS.md`'s *Structure of a workflow* and *Refresh vs switch* sections
   are updated to describe `utils/onboarding.sh` as the single installer entry point, replacing the
   per-workflow `onboarding.sh` that *Structure of a workflow* currently documents.
-- [ ] Both `architecture-driven-design/onboarding.sh` and `idea-driven-design/onboarding.sh` are
+- [x] Both `architecture-driven-design/onboarding.sh` and `idea-driven-design/onboarding.sh` are
   deleted — no per-workflow installer script remains anywhere in the repository.
 
 ## Notes

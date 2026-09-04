@@ -27,8 +27,8 @@ describe the conventions every workflow shares.
 Onboard tooling is located under `utils/onboard`. Content every workflow needs lives once in `common/`; each workflow directory adds its own loop on top:
 
 ```
-utils/onboard/             installer and helper scripts for onboarding a workflow into a target repository
-└── onboarding.sh          installs a payload into a target repository
+utils/onboard/                     installer and helper scripts for onboarding a workflow into a target repository
+└── onboarding.sh                  installs a payload into a target repository
 
 common/
 └── agent/                 shared payload — installed by every workflow
@@ -62,7 +62,8 @@ tooling) stays at the workflow's root.
    ```
 
    This first pass only wires up the agent-specific layout (e.g. `.github/` + `copilot-instructions.md`,
-   `.claude/` + `CLAUDE.md`, or `.agents/` + `AGENTS.md`) — it has no dependencies of its own.
+   `.claude/` + `CLAUDE.md`, or `.agents/` + `AGENTS.md`) — it has no dependencies of its own. Claude
+   and Codex also get a repo-root pointer for agents that read only the repository root.
 3. Start a **new** agent session inside your target repository and run the workflow's `onboarding`
    skill. This second pass reads your codebase, asks the questions the first pass couldn't answer
    (documentation layout, trunk branch, ticket system, etc.), and fills in the repo-specific
@@ -89,13 +90,15 @@ agents without native skill support, the skills table in the guidelines file let
 **Open point:** unlike `.agents/` or `.claude/`, `.github/` is commonly shared with unrelated GitHub
 config. The installer only adds or overwrites files the payload ships, so it never touches unrelated
 `.github/` content — but the agent payload (`project.md`, `rules/`, `skills/`, workflow-specific
-folders, and helper scripts) lives alongside whatever else is already there.
+  folders, and helper scripts) lives alongside whatever else is already there. Codex also gets a
+  root `AGENTS.md` pointer as a compatibility fallback.
 
-**Invariant:** an installer copies `common/agent/**` and `<workflow>/agent/**`, and nothing else. A
-new file that should reach target repositories goes under one of those two; tooling and documentation
-for maintaining the workflow stay next to `onboarding.sh`. A file belongs in `common/agent/` when it
-names no workflow and no skill and needs nothing beyond `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`, and
-`project.md`; otherwise it stays in the workflow's `agent/`.
+**Invariant:** `utils/onboard/onboarding.sh` copies `common/agent/**` and `<workflow>/agent/**`, and
+nothing else. A new file that should reach target repositories goes under one of those two; tooling
+and documentation for maintaining the workflow stay under `utils/`, `doc/`, or the workflow root. A
+file belongs in `common/agent/` when it names no workflow and no workflow-specific skill and needs
+nothing beyond `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`, and `project.md`; otherwise it stays in the
+workflow's `agent/`.
 
 ### Rules and ticket systems
 
@@ -118,7 +121,7 @@ onboarded, pull the latest changes here and re-run the same installer command:
 
 ```bash
 git pull
-./architecture-driven-design/onboarding.sh -a copilot /path/to/your/repo
+./utils/onboard/onboarding.sh -w ADD -a copilot /path/to/your/repo
 ```
 
 The installer diffs the payload against what's installed, shows exactly which files would change,
@@ -129,9 +132,9 @@ repo-specific answers are never overwritten:
 
 - `project.md` (and any repo-specific tokens already resolved into other files) survive every
   re-install.
-- If the repository was already onboarded, the installer automatically re-prunes unused
-  ticket-system profiles and re-resolves the repository-specific tokens, so a refresh never
-  requires re-running the interview.
+- If the repository was already onboarded, the installer announces and confirms removal of
+  inactive ticket-system profiles, then re-resolves the repository-specific tokens. A refresh
+  never requires re-running the interview.
 - A file the target repo hand-authored (like an existing `AGENTS.md`/`CLAUDE.md` pointer) is left
   untouched.
 
@@ -143,7 +146,7 @@ its POC works. Each workflow ships `agent/workflow.json`, so the installer recog
 asks first:
 
 ```bash
-./architecture-driven-design/onboarding.sh -a copilot /path/to/your/repo
+./utils/onboard/onboarding.sh -w ADD -a copilot /path/to/your/repo
 # .github/ follows the 'idea-driven-design' workflow, not 'architecture-driven-design'.
 # switch to 'architecture-driven-design'? [y/N]:
 ```
@@ -166,29 +169,30 @@ as the architecture notes an idea-driven POC accumulates) is exactly what the ne
 ## Adding a new workflow
 
 1. Create a new top-level directory named after the workflow.
-2. Give it the same three pieces as `architecture-driven-design/`: a `README.md` explaining the
-   loop it enforces and how its onboarding works, an `onboarding.sh` installer, and an `agent/`
-   folder holding everything specific to that loop — including an `agent/workflow.json` naming the
-   workflow, which is how every installer tells a refresh from a switch.
-3. Have the installer copy `common/agent/**` first and the workflow's own `agent/**` on top, so the
+2. Give it the same two pieces as `architecture-driven-design/`: a `README.md` explaining the
+   loop it enforces, and an `agent/` folder holding everything specific to that loop — including an
+   `agent/workflow.json` naming the workflow, which is how `utils/onboard/onboarding.sh` tells a
+   refresh from a switch.
+3. The shared installer copies `common/agent/**` first and the workflow's own `agent/**` on top, so the
    new workflow ships the shared skills and rules as well. Put a file in
-   `common/agent/` when it names no workflow and no skill and needs nothing beyond `{{AGENT_ROOT}}`,
-   `{{GUIDELINES_FILE}}`, and `project.md`; keep it under `<workflow>/agent/` otherwise.
+   `common/agent/` when it names no workflow and no workflow-specific skill and needs nothing beyond
+   `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`, and `project.md`; keep it under `<workflow>/agent/`
+   otherwise.
 4. Use the `{{NAME}}` placeholder convention for anything that needs repo-specific substitution,
    and resolve those tokens deterministically (see `architecture-driven-design/agent/resolve-tokens.sh`
-   for the pattern) rather than through ad hoc agent-driven find/replace — that's what keeps later
+   for the current per-workflow pattern) rather than through ad hoc agent-driven find/replace — that's what keeps later
    refreshes safe and idempotent.
 5. Add the new workflow to the table above.
 
 ## Installing it into a repository
 
 ```bash
-./onboarding.sh -a copilot /path/to/repo    # or: claude, codex
+./utils/onboard/onboarding.sh -a copilot /path/to/repo    # or: claude, codex
 ```
 
 Then, in a **new** agent session inside the target repository, run the `onboarding` skill.
 
-`onboarding.sh` itself has no dependencies. The `onboarding` skill, and any later refresh of an
+The `utils/onboard/onboarding.sh` script itself has no dependencies. The `onboarding` skill, and any later refresh of an
 already-onboarded repository, needs `jq` on `PATH` — it builds and reads `token-mapping.json` and
 runs `resolve-tokens.sh`.
 
@@ -196,12 +200,12 @@ Onboarding is two passes because the two halves need different things:
 
 | Pass | Who | Resolves | Why |
 |---|---|---|---|
-| 1 | `onboarding.sh` | `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}` | Agent layout — known from the `-a` flag alone |
+| 1 | `utils/onboard/onboarding.sh` | `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}` | Agent layout — known from the `-a` flag alone |
 | 2 | `onboarding` skill, then `resolve-tokens.sh` | `{{DOC_ROOT}}`, `{{TRUNK_BRANCH}}`, `{{SCRATCH_DIR}}`, `project.md` | Needs the codebase read and the developer's intent — but the substitution itself is mechanical, so it stays reproducible on every later refresh |
 
 The skill builds `token-mapping.json` once, per repository, then runs
 `resolve-tokens.sh` to substitute pass-2 tokens deterministically. That script — not the skill by
-hand — is what a later `onboarding.sh` refresh re-invokes, so pulling in a generic update never
+hand — is what a later installer refresh re-invokes, so pulling in a generic update never
 requires re-running the interview.
 
 A leftover placeholder or marker means the repository is not onboarded. The instructions tell the
@@ -222,13 +226,14 @@ follows. Comparing it with the payload's tells the installer which of two jobs i
 
 On a refresh:
 
-- **Never overwritten:** `project.md`, and `context/current-slice.md` once it differs from the
-  shipped skeleton (i.e. a slice is in flight).
+- **Never overwritten:** `project.md`, plus the workflow's `current-feature.md` or
+  `current-slice.md` once it differs from the shipped skeleton (i.e. work is in flight).
 - **Never shipped, so never overwritten:** `token-mapping.json`. A
   copy can only add or overwrite files the payload actually has, so this per-repo artifact survives
   untouched — its presence is exactly what tells the installer a repository was onboarded before.
-- **Announced before writing:** every generic file that differs from the payload, with a
-  `.bak.<timestamp>` copy of the agent root taken first.
+- **Announced before writing or deleting:** every generic file that differs from the payload, and
+  every inactive ticket-system profile the payload no longer ships. A `.bak.<timestamp>` copy of
+  the agent root is taken first.
 - **Announced, not refused:** uncommitted changes in the agent root. They are listed with the rest of
   the consequences before the prompt, and the backup is then their only copy — there is no flag that
   skips the prompt.
@@ -256,4 +261,5 @@ payload is copied into the agent's own folder instead of being referenced from a
 agents without native skill support, the skills table in the guidelines file lets the agent open a
 `SKILL.md` as a plain file.
 
-Adding an agent means adding one branch to the layout `case` in `onboarding.sh` — no payload change.
+Adding an agent means adding one branch to the layout `case` in
+`utils/onboard/onboarding.sh` — no payload change.

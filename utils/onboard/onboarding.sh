@@ -58,7 +58,7 @@ TARGET="$(cd "$TARGET" && pwd)"
 WORKFLOW_DIR=""
 case "$WORKFLOW" in
     ADD|add) WORKFLOW_DIR="$BASE_DIR/architecture-driven-design" ;;
-    IDD|idd) WORKFLOW_DIR="$BASE_DIR/incremental-driven-design" ;;
+    IDD|idd) WORKFLOW_DIR="$BASE_DIR/idea-driven-design" ;;
     *) die "unknown workflow: $WORKFLOW (expected ADD or IDD)" ;;
 esac
 
@@ -125,6 +125,8 @@ INSTALLED_WORKFLOW=""
 [[ -f "$DEST/workflow.json" ]] && INSTALLED_WORKFLOW="$(workflow_id "$DEST/workflow.json")"
 
 SWITCH=0
+REFRESH=0
+PRUNE=()
 if [[ -n "$INSTALLED_WORKFLOW" ]] && [[ "$INSTALLED_WORKFLOW" != "$NEW_WORKFLOW" ]]; then
     SWITCH=1
     echo
@@ -137,25 +139,41 @@ if [[ -n "$INSTALLED_WORKFLOW" ]] && [[ "$INSTALLED_WORKFLOW" != "$NEW_WORKFLOW"
 
     read -r -p "switch to '$NEW_WORKFLOW'? [y/N]: " reply
     [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
+else
+    REFRESH=1
 fi
 
 
 # ------------------------------------------------------- protect local content
 #
 # A refresh keeps what belongs to the repository: project.md is the onboarding
-# result and is never replaced, and current-feature.md is only replaced while it
-# still is the untouched skeleton — once a feature is in flight it is working
-# memory.
+# result and is never replaced, and a workflow's working-memory file is only
+# replaced while it still is the untouched skeleton.
 #
 # A switch keeps nothing: those answers describe the workflow being replaced.
 
 PRESERVE=()
+MEMORY_FILES=(
+    "context/current-feature.md"
+    "context/current-slice.md"
+)
 if [[ $SWITCH -eq 0 ]]; then
     [[ -f "$DEST/project.md" ]] && PRESERVE+=("project.md")
-    if [[ -f "$DEST/context/current-feature.md" ]] \
-       && ! cmp -s "$DEST/context/current-feature.md" "$PAYLOAD/context/current-feature.md"; then
-        PRESERVE+=("context/current-feature.md")
-    fi
+    for memory_file in "${MEMORY_FILES[@]}"; do
+        [[ -f "$DEST/$memory_file" ]] || continue
+        [[ -f "$PAYLOAD/$memory_file" ]] && cmp -s "$PAYLOAD/$memory_file" "$DEST/$memory_file" && continue
+        PRESERVE+=("$memory_file")
+    done
+fi
+
+# Payload-owned ticket-system profiles are mutually exclusive. On a refresh,
+# collect repository profiles the payload no longer ships so their removal can
+# be announced and backed up with every other payload change.
+if [[ $SWITCH -eq 0 && -d "$DEST/ticket-systems" ]]; then
+    while IFS= read -r profile; do
+        relative="${profile#"$DEST/"}"
+        [[ -f "$PAYLOAD/$relative" ]] || PRUNE+=("$relative")
+    done < <(find "$DEST/ticket-systems" -type f)
 fi
 
 if [[ ${#PRESERVE[@]} -gt 0 ]]; then
@@ -180,10 +198,37 @@ if [[ $SWITCH -eq 0 ]]; then
     done < <(cd "$PAYLOAD" && find . -type f | sed 's|^\./||')
 fi
 
-if [[ ${#OVERWRITES[@]} -gt 0 ]]; then
-    echo "The following files in $AGENT_ROOT/ will be replaced:"
-    printf '  %s\n' "${OVERWRITES[@]}"
+if [[ ${#OVERWRITES[@]} -gt 0 || ${#PRUNE[@]} -gt 0 ]]; then
+    if [[ ${#OVERWRITES[@]} -gt 0 ]]; then
+        echo "The following files in $AGENT_ROOT/ will be replaced:"
+        printf '  %s\n' "${OVERWRITES[@]}"
+    fi
+    if [[ ${#PRUNE[@]} -gt 0 ]]; then
+        echo "The following inactive ticket-system profiles in $AGENT_ROOT/ will be removed:"
+        printf '  %s\n' "${PRUNE[@]}"
+    fi
     git_is_workspace_folder_dirty "$TARGET" "$AGENT_ROOT" && echo "  ($AGENT_ROOT/ has uncommitted changes: the backup is their only copy)"
+    read -r -p "continue? [y/N]: " reply
+    [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
+fi
+
+# A refresh with an installed workflow id is already covered by the overwrite
+# prompt above, or makes no payload changes at all. A fresh install has no such
+# prompt, so ask before creating the agent root or writing its first files.
+if [[ $REFRESH -eq 1 && -z "$INSTALLED_WORKFLOW" ]]; then
+    echo
+    if [[ -e "$DEST" ]]; then
+        echo "The existing $AGENT_ROOT/ has no workflow identity. Add the '$NEW_WORKFLOW' payload to it?"
+        echo "Payload files that already exist are listed above if they differ."
+    else
+        echo "Create $AGENT_ROOT/ with the '$NEW_WORKFLOW' payload?"
+    fi
+    printf '  '
+    (cd "$PAYLOAD" && find . -type f | sed 's|^\./||' | sort | sed '$!s/$/, /' | tr -d '\n')
+    printf '\n'
+    if [[ -n "$POINTER" && ! -e "$TARGET/$POINTER" ]]; then
+        echo "A new repo-root pointer will also be written: $POINTER"
+    fi
     read -r -p "continue? [y/N]: " reply
     [[ "$reply" == [yY]* ]] || { echo "aborted"; exit 1; }
 fi
@@ -191,7 +236,7 @@ fi
 
 # -------------------------------------------------------------------- backup
 
-if [[ ${#OVERWRITES[@]} -gt 0 ]] || [[ $SWITCH -eq 1 ]]; then
+if [[ ${#OVERWRITES[@]} -gt 0 ]] || [[ ${#PRUNE[@]} -gt 0 ]] || [[ $SWITCH -eq 1 ]]; then
     BACKUP="$DEST.bak.$(date +%Y%m%d-%H%M%S)"
     cp -R "$DEST" "$BACKUP"
     echo "backup: ${BACKUP#"$TARGET"/}"
@@ -226,6 +271,14 @@ for keep in "${PRESERVE[@]:-}"; do
     [[ -n "$keep" ]] || continue
     cp "$STASH/$keep" "$DEST/$keep"
 done
+
+for profile in "${PRUNE[@]:-}"; do
+    [[ -n "$profile" ]] || continue
+    rm "$DEST/$profile"
+done
+if [[ ${#PRUNE[@]} -gt 0 ]]; then
+    find "$DEST/ticket-systems" -type d -empty -delete 2>/dev/null || true
+fi
 
 # The guidelines file is what the agent actually loads, so its name is dictated
 # by the agent, not by us.
@@ -300,4 +353,3 @@ else
     echo "Note: refreshing this install later requires jq on PATH to re-resolve the"
     echo "repository tokens automatically."
 fi
-
