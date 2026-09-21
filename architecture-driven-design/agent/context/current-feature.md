@@ -43,6 +43,7 @@ Provisional until promoted to `{{DOC_ROOT}}` during Reconcile.
 - When symlinks are unsupported, create compatibility files containing exactly `Read .agents/AGENTS.md.` so agents perform one additional hop to the canonical instructions.
 - Current Copilot discovers `.agents/skills/` natively, so no skills-folder compatibility entry is needed.
 - Pointer-file fallback still needs verification on the developer's Windows-mounted repository.
+- Moved each workflow's `AGENTS.md` from `agent/guidelines/AGENTS.md` to `agent/AGENTS.md`, because the compatibility entries and `CANONICAL` in `onboarding.sh` always pointed at `.agents/AGENTS.md` — the `guidelines/` subfolder made that a dangling reference. Dropped the dead `{{GUIDELINES_FILE}}` token and the equally dead `{{AGENT_ROOT}}` "pass-1 placeholder" wording from `onboarding.sh`, both onboarding skills, and the root `AGENTS.md`/`README.md`, since `.agents/` is now a fixed path, never a substituted token.
 
 ## Flags
 

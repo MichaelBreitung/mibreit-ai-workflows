@@ -1,17 +1,7 @@
 # Agent Instructions
 
-> These instructions are generic and shared across repositories. They become
-> repo-specific in two passes:
->
-> 1. `onboarding.sh` copies them into the agent's folder and rewrites the
->    **agent layout** placeholders: `.agents`, `AGENTS.md`.
-> 2. The `onboarding` skill rewrites the **repository** placeholders —
->    `{{DOC_ROOT}}`, `{{TRUNK_BRANCH}}`, `{{SCRATCH_DIR}}` — resolves every
->    `<!-- ONBOARD: ... -->` marker, and fills `.agents/project.md`.
->
-> If you still see a `{{...}}` placeholder or an `ONBOARD` marker in these files,
-> this repository is **not onboarded**. Say so and offer to run the `onboarding`
-> skill — never guess the missing values.
+> If any `{{...}}` placeholder or `ONBOARD` marker remains below, this repository is not onboarded.
+> Say so and offer to run the `onboarding` skill — never guess the missing values.
 
 ## Project Profile
 

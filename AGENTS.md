@@ -56,7 +56,7 @@ common/
 └── agent/
     ├── project.md        repo-specific answers, filled during onboarding
     ├── workflow.json     names the workflow, so an installer can tell a refresh from a switch
-    ├── guidelines/       main agent instructions
+    ├── AGENTS.md         main agent instructions
     ├── rules/            conventions only this workflow's skills need
     ├── skills/           one directory per step of the loop
     ├── ticket-systems/   ticket-backed workflows only, inactive profiles pruned during refresh
@@ -68,9 +68,8 @@ follows exactly one at a time — `idea-driven-design` ends with a hand-off to
 `architecture-driven-design` once its POC is concrete enough to architect.
 
 A file belongs in `common/agent/` when it names no workflow and no skill and needs nothing beyond the
-pass-1 tokens (`{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`) and `{{AGENT_ROOT}}/project.md`. Anything
-leaning on one workflow's loop, or on a token only that workflow resolves, stays under
-`<workflow>/agent/`.
+fixed `.agents/` root and `.agents/project.md`. Anything leaning on one workflow's loop, or on a
+repository token only that workflow resolves, stays under `<workflow>/agent/`.
 
 **Overriding a shared file is allowed, and has to be visible.** A workflow file at the same relative
 path silently replaces the shared one, so compare the path against `common/agent/` before adding it:
@@ -117,7 +116,7 @@ token, or alters the installer, then re-read them and confirm they describe what
 |---|---|
 | added a workflow | root `README.md` workflow table, plus the new `<workflow>/README.md` |
 | moved a file into or out of `common/agent/` | `common/README.md` contents table, and the affected `<workflow>/README.md` layout and invariant |
-| added or removed a skill | `<workflow>/README.md` skill list and the skills table in `agent/guidelines/AGENTS.md` |
+| added or removed a skill | `<workflow>/README.md` skill list and the skills table in `agent/AGENTS.md` |
 | added a token, or changed which pass resolves it | `<workflow>/README.md` onboarding table, the `onboarding` skill, `project.md` |
 | changed what the installer copies, keeps, or refuses | `<workflow>/README.md`, and the root `README.md` when a user would notice |
 | let a workflow override a shared file | `<workflow>/README.md` override list, and the overriding file's opening lines |

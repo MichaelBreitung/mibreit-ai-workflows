@@ -40,7 +40,7 @@ common/
 └── agent/                 the workflow's own payload
     ├── project.md         repo-specific answers, filled in during onboarding
     ├── workflow.json      names the workflow, so the installer can tell a refresh from a switch
-    ├── guidelines/        the main agent instructions
+    ├── AGENTS.md          the main agent instructions
     ├── rules/             conventions only this workflow's skills need
     ├── skills/            one folder per step of the loop (e.g. onboarding, ticket-solve)
     └── ticket-systems/    ticket-backed workflows only — one profile per backend, exactly one stays
@@ -82,7 +82,7 @@ workflow's own `README.md` for the full skill list and loop.
 | `codex` | `AGENTS.md` → `.agents/AGENTS.md` |
 
 Skills are discovered under `.agents/skills/<name>/SKILL.md`. For agents without native skill
-support, the skills table in the guidelines file lets the agent open a `SKILL.md` as a plain file.
+support, the skills table in `AGENTS.md` lets the agent open a `SKILL.md` as a plain file.
 
 `.github/` may also contain unrelated GitHub config. The installer only adds the missing
 `copilot-instructions.md` compatibility entry and never touches any other file there. The installer
@@ -256,7 +256,7 @@ survive. If `token-mapping.json` already exists, the installer re-runs `resolve-
 | `codex` | `AGENTS.md` → `.agents/AGENTS.md` |
 
 Skills are discovered by a fixed path under `.agents/`. For agents without native skill support, the
-skills table in the guidelines file lets the agent open a `SKILL.md` as a plain file.
+skills table in `AGENTS.md` lets the agent open a `SKILL.md` as a plain file.
 
 Adding an agent means documenting its compatibility path and, when needed, creating one more entry in
 `utils/onboard/lib/agent_compatibility_entry.sh` — no payload change.

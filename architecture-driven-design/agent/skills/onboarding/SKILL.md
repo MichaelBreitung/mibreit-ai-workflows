@@ -37,10 +37,8 @@ Use this skill when:
 
 ## Step 0 — Confirm the install
 
-- Locate the agent root (the folder holding `project.md`, `guidelines/`, `context/`, `skills/`,
+- Locate the agent root (the folder holding `project.md`, `AGENTS.md`, `context/`, `skills/`,
   `rules/`, `ticket-systems/`).
-- Check for leftover **agent-layout** placeholders (`{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`). If any
-  remain, `onboarding.sh` did not complete — stop and say so; re-running the script fixes it.
 - Check whether `token-mapping.json` already exists in the agent root. Its presence — not the absence
   of `ONBOARD` blocks — is the clean signal that this repository was onboarded before: it is a
   per-repo artifact this skill creates once, and `onboarding.sh` never ships or overwrites it. If it

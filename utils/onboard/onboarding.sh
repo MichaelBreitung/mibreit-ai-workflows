@@ -79,7 +79,6 @@ echo "payload: common/agent + ${WORKFLOW_DIR#"$BASE_DIR"/}/agent"
 # compatibility entries into it; they are never a second payload.
 
 AGENT_ROOT=".agents"
-GUIDELINES_FILE="AGENTS.md"
 DEST="$TARGET/$AGENT_ROOT"
 CANONICAL=".agents/AGENTS.md"
 POINTER_CONTENT="Read .agents/AGENTS.md."

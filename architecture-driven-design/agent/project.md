@@ -74,7 +74,7 @@ Delete this whole section if there are none.
 ## Repository-Specific Coding Rules
 
 <!-- ONBOARD:coding-rules
-Coding rules that apply on top of the generic ones in the guidelines file. Where a rule here
+Coding rules that apply on top of the generic ones in `AGENTS.md`. Where a rule here
 conflicts with a generic one, the rule here wins.
 Delete this whole section if there are none.
 -->

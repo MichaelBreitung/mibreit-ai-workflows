@@ -19,7 +19,7 @@ See the [root README.md](../README.md).
 
 ## Development loop
 
-The detailed instructions live in [`agent/guidelines/AGENTS.md`](./agent/guidelines/AGENTS.md). Its
+The detailed instructions live in [`agent/AGENTS.md`](./agent/AGENTS.md). Its
 skills cover the full arc:
 
 | Skill | Use for |
