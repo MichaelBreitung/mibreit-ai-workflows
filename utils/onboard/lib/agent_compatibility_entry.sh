@@ -1,13 +1,9 @@
 # No shebang needed because this will be sourced into your main runtime.
-#
-# Create the agent entry that points at the canonical instruction file. Prefer a
-# symlink; when the target filesystem cannot create one, write a small pointer
-# file that the agent follows to the canonical file.
-#
-# Usage:
-#   agent_compatibility_entry_is_supported TARGET ENTRY_PATH CANONICAL POINTER_CONTENT
-#   agent_compatibility_entry_make TARGET ENTRY_PATH CANONICAL POINTER_CONTENT
 
+# Check whether an existing compatibility entry is acceptable to leave untouched.
+# Call before installation for each agent-specific path: an expected symlink or
+# exact pointer passes, a hand-written or stale entry fails, and a missing path
+# passes because it can still be created.
 agent_compatibility_entry_is_supported() {
     target="$1"
     entry_path="$2"
@@ -27,6 +23,9 @@ agent_compatibility_entry_is_supported() {
     return 1
 }
 
+# Create a missing compatibility entry. Call after the canonical payload is
+# installed: symlink mode is preferred, while pointer mode gives agents a
+# one-hop instruction to follow when the filesystem cannot create symlinks.
 agent_compatibility_entry_make() {
     target="$1"
     entry_path="$2"

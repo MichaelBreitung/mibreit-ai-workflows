@@ -188,7 +188,7 @@ as the architecture notes an idea-driven POC accumulates) is exactly what the ne
 ## Installing it into a repository
 
 ```bash
-./utils/onboard/onboarding.sh -a copilot /path/to/repo    # or: claude, codex
+./utils/onboard/onboarding.sh /path/to/repo
 ```
 
 Then, in a **new** agent session inside the target repository, run the `onboarding` skill.
@@ -258,5 +258,5 @@ survive. If `token-mapping.json` already exists, the installer re-runs `resolve-
 Skills are discovered by a fixed path under `.agents/`. For agents without native skill support, the
 skills table in the guidelines file lets the agent open a `SKILL.md` as a plain file.
 
-Adding an agent means documenting its compatibility path and, when needed, creating one more symlink
-in `utils/onboard/onboarding.sh` — no payload change.
+Adding an agent means documenting its compatibility path and, when needed, creating one more entry in
+`utils/onboard/lib/agent_compatibility_entry.sh` — no payload change.
