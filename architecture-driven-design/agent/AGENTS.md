@@ -63,6 +63,12 @@ The detailed conventions for each step of the loop live in the skills under `.ag
 | `ticket-draft` | 2 | Create a ticket for any work type — feature, design decision, or Technical Debt |
 | `ticket-solve` | 3, 4 | Implement a ticket and reconcile the docs afterwards |
 | `final-review` | 5 | Clean-slate review of a feature branch before merge |
+| `create-api-tests` | supporting | Scaffold and extend pytest-based black-box API tests for HTTP services |
+| `create-fastapi-middleware` | supporting | Scaffold and extend FastAPI backend services with optional SQL and OIDC |
+| `create-python-util` | supporting | Scaffold and extend installable Python util/library/CLI packages |
+| `create-task-tooling` | supporting | Scaffold and extend split go-task Taskfile automation |
+| `skill-authoring` | supporting | Author or revise repository-specific skills |
+| `kiss-text` | supporting | Condense verbose text to audience-appropriate guidance |
 
 Skills this repository adds on top of the shared set — anything relying on conventions that are not generic — are described in `.agents/project.md`.
 

@@ -30,6 +30,13 @@ skills cover the full arc:
 | `slice-review` | review the result against the slice's intent |
 | `harden` | close out a concrete-enough POC and prepare the handover |
 
+## Shared Skills Installed With This Workflow
+
+Every install also includes the shared skills from `common/agent/skills/`.
+Notable creation/scaffolding skills are `create-api-tests`, `create-fastapi-middleware`,
+`create-python-util`, and `create-task-tooling`, alongside utility skills such as
+`skill-authoring` and `kiss-text`.
+
 ## Handover to architecture-driven design
 
 Once the repeated execution of the loop has led to a POC, the architecture notes created alongside it

@@ -23,6 +23,10 @@ token only its `resolve-tokens.sh` resolves.
 | `agent/rules/architecture-doc-ids.md` | the stable-ID contract (`ADR-`/`Q-`/`TD-`) for arc42 items, read directly wherever those sections are created or edited |
 | `agent/skills/skill-authoring/` | authoring a repository-specific skill inside a target repository |
 | `agent/skills/kiss-text/` | trimming a chatty skill, README, or other doc down to what its audience needs |
+| `agent/skills/create-api-tests/` | scaffolding pytest-based black-box API tests for HTTP services |
+| `agent/skills/create-fastapi-middleware/` | scaffolding a FastAPI backend service with optional SQL and OIDC layers |
+| `agent/skills/create-python-util/` | scaffolding an installable Python util/library/CLI package |
+| `agent/skills/create-task-tooling/` | scaffolding and extending split go-task Taskfile tooling |
 
 ## Changing shared content
 

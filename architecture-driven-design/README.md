@@ -36,6 +36,13 @@ plan, open questions, provisional decisions, and flagged findings. It lets a fre
 resume mid-feature, and is reconciled and reset before the branch merges. The main guidelines and each
 skill define the detailed rules for these steps.
 
+## Shared Skills Installed With This Workflow
+
+Every install also includes the shared skills from `common/agent/skills/`.
+Notable creation/scaffolding skills are `create-api-tests`, `create-fastapi-middleware`,
+`create-python-util`, and `create-task-tooling`, alongside utility skills such as
+`skill-authoring` and `kiss-text`.
+
 ## Handover from idea-driven design
 
 A repository that starts in [`idea-driven-design`](../idea-driven-design/README.md) can move here once

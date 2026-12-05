@@ -91,6 +91,12 @@ The detailed conventions for each step of the loop live in the skills under `.ag
 | `slice-build` | 3 | Implement the slice until its demo runs, recording every shortcut |
 | `slice-review` | 4 | Run the demo, promote what it taught, close the slice |
 | `harden` | 5 | Decide what survives the POC, complete the architecture notes, and leave the repository ready for an architecture-driven loop — naming the options without installing anything |
+| `create-api-tests` | supporting | Scaffold and extend pytest-based black-box API tests for HTTP services |
+| `create-fastapi-middleware` | supporting | Scaffold and extend FastAPI backend services with optional SQL and OIDC |
+| `create-python-util` | supporting | Scaffold and extend installable Python util/library/CLI packages |
+| `create-task-tooling` | supporting | Scaffold and extend split go-task Taskfile automation |
+| `skill-authoring` | supporting | Author or revise repository-specific skills |
+| `kiss-text` | supporting | Condense verbose text to audience-appropriate guidance |
 
 Skills this repository adds on top of the shared set — anything relying on conventions that are not
 generic — are described in `.agents/project.md`.

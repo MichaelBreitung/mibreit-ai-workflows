@@ -73,6 +73,11 @@ From there, use the workflow's other skills (for example `ticket-draft`, `ticket
 `architecture-update`, `final-review` in `architecture-driven-design`) for day-to-day work. See the
 workflow's own `README.md` for the full skill list and loop.
 
+Shared skills under `common/agent/skills/` are installed for every workflow. This includes utility
+skills like `skill-authoring` and `kiss-text`, plus creation/scaffolding skills:
+`create-api-tests`, `create-fastapi-middleware`, `create-python-util`, and
+`create-task-tooling`.
+
 ### Agents and payload layout
 
 | Agent | Discovers through |
