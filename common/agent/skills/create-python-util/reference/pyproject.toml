@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "example_util"
+dynamic = ["version"]
+description = "Example Util - one sentence on what it does."
+authors = [{name = "Author Name", email = "author@example.com"}]
+classifiers = ["Programming Language :: Python :: 3"]
+dependencies = [
+    "httpx",
+    "pydantic",
+    "python-dotenv",
+]
+
+[tool.hatch.version]
+path = "src/example_util/__init__.py"
+
+[project.scripts]
+example-util = "example_util.__main__:main"
+# example-util-other = "example_util.other_command:main"

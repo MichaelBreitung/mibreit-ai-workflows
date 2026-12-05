@@ -1,0 +1,59 @@
+version: "3"
+
+includes:
+  common:
+    taskfile: ./Common.Taskfile.yaml
+    internal: true
+
+vars:
+  # >>> EXAMPLE the components this project builds; each needs an internal:<component> task
+  COMPONENTS: [backend, web]
+  # <<< EXAMPLE
+
+tasks:
+  # >>> EXAMPLE one task per target environment
+  prod:
+    desc: Build all artifacts for prod
+    requires:
+      vars:
+        - VERSION
+    cmds:
+      - for: { var: COMPONENTS }
+        task: internal:{{.ITEM}}
+        vars:
+          VERSION: "{{.VERSION}}"
+          REGISTRY: "{{.EXAMPLE_CONFIG_MAP.prod.REGISTRY}}"
+  # <<< EXAMPLE
+
+  # >>> EXAMPLE a component shipped as a container image
+  internal:backend:
+    internal: true
+    requires:
+      vars:
+        - VERSION
+        - REGISTRY
+    vars:
+      BACKEND_DIR:
+        ref: joinPath .ROOT_DIR "backend"
+    cmds:
+      - task: common:build-image
+        vars:
+          IMAGE_NAME: backend
+          DOCKERFILE_PATH: '{{joinPath .BACKEND_DIR "Dockerfile"}}'
+          DIR: "{{.BACKEND_DIR}}"
+          REGISTRY: "{{.REGISTRY}}"
+          VERSION: "{{.VERSION}}"
+  # <<< EXAMPLE
+
+  # >>> EXAMPLE a component shipped as a file artifact (e.g. an IIFE bundle)
+  internal:web:
+    internal: true
+    requires:
+      vars:
+        - VERSION
+    cmds:
+      - task: common:build-bundle
+        vars:
+          DIR: '{{joinPath .ROOT_DIR "web"}}'
+          VERSION: "{{.VERSION}}"
+  # <<< EXAMPLE

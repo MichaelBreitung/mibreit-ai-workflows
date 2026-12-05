@@ -1,0 +1,127 @@
+version: "3"
+
+tasks:
+  check-version-format:
+    desc: Check VERSION for the x.y.z format
+    requires:
+      vars:
+        - VERSION
+    preconditions:
+      - sh: 'test {{regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" .VERSION}} == true'
+        msg: "Invalid version format. Expected x.y.z ('latest' is not allowed)"
+    silent: true
+
+  # >>> OPTIONAL if releases must come from a clean, up-to-date trunk
+  check-repo-state:
+    desc: Check for a clean trunk branch that is up to date with origin
+    vars:
+      TRUNK: '{{.TRUNK_BRANCH | default "main"}}'
+    preconditions:
+      - sh: 'test "$(git rev-parse --abbrev-ref HEAD)" = "{{.TRUNK}}"'
+        msg: "You must be on the {{.TRUNK}} branch to release."
+      - sh: |
+          git fetch origin
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/{{.TRUNK}})"
+        msg: "{{.TRUNK}} is not up to date with origin. Pull the latest changes."
+      - sh: 'test -z "$(git status --porcelain)"'
+        msg: "There are uncommitted changes. Commit or stash them before releasing."
+    silent: true
+  # <<< OPTIONAL
+
+  # >>> OPTIONAL if VERSION must be higher than the currently released version
+  check-version-bump:
+    desc: Check that VERSION is strictly higher than the currently released version
+    deps:
+      - task: check-version-format
+        vars: { VERSION: "{{.VERSION}}" }
+    requires:
+      vars:
+        - VERSION
+    vars:
+      # >>> EXAMPLE where the current version is recorded - the latest git tag here; could be a chart appVersion, package.json, or __version__
+      CURRENT_VERSION:
+        sh: (git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0) | sed 's/^v//'
+      # <<< EXAMPLE
+    preconditions:
+      - sh: 'test "{{.VERSION}}" != "{{.CURRENT_VERSION}}"'
+        msg: "VERSION {{.VERSION}} equals the current version. Bump VERSION."
+      - sh: 'test "$(printf "%s\n%s" "{{.CURRENT_VERSION}}" "{{.VERSION}}" | sort -V | tail -n1)" = "{{.VERSION}}"'
+        msg: "VERSION {{.VERSION}} is lower than the current version {{.CURRENT_VERSION}}. Choose a higher version."
+    silent: true
+  # <<< OPTIONAL
+
+  # >>> OPTIONAL if the project ships container images
+  build-image:
+    desc: Build the container image REGISTRY/IMAGE_NAME:VERSION from DOCKERFILE_PATH with DIR as context
+    requires:
+      vars:
+        - IMAGE_NAME
+        - DOCKERFILE_PATH
+        - VERSION
+        - REGISTRY
+        - DIR
+    dir: "{{.DIR}}"
+    vars:
+      BUILD_ARGS: '{{.BUILD_ARGS | default ""}}'
+      IMAGE_TAG: "{{.REGISTRY}}{{.IMAGE_NAME}}:{{.VERSION}}"
+    cmds:
+      - task: check-version-format
+        vars: { VERSION: "{{.VERSION}}" }
+      - 'echo "Building image {{.IMAGE_TAG}}"'
+      - docker image build {{.BUILD_ARGS}} -t "{{.IMAGE_TAG}}" -f "{{.DOCKERFILE_PATH}}" .
+
+  upload-image:
+    desc: Push the container image REGISTRY/IMAGE_NAME:VERSION
+    requires:
+      vars:
+        - IMAGE_NAME
+        - VERSION
+        - REGISTRY
+    vars:
+      IMAGE_TAG: "{{.REGISTRY}}{{.IMAGE_NAME}}:{{.VERSION}}"
+    cmds:
+      - task: check-version-format
+        vars: { VERSION: "{{.VERSION}}" }
+      - 'echo "Pushing image {{.IMAGE_TAG}}"'
+      - docker push "{{.IMAGE_TAG}}"
+  # <<< OPTIONAL
+
+  # >>> OPTIONAL if the project ships a file artifact built by a script (IIFE/ESM bundle, archive, binary)
+  build-bundle:
+    desc: Install dependencies and build the artifact in DIR, passing VERSION to the build
+    requires:
+      vars:
+        - DIR
+        - VERSION
+    dir: "{{.DIR}}"
+    vars:
+      INSTALL_CMD: '{{.INSTALL_CMD | default "npm ci"}}'
+      BUILD_CMD: '{{.BUILD_CMD | default "npm run build"}}'
+    env:
+      VERSION: "{{.VERSION}}"
+    cmds:
+      - task: check-version-format
+        vars: { VERSION: "{{.VERSION}}" }
+      - "{{.INSTALL_CMD}}"
+      - "{{.BUILD_CMD}}"
+  # <<< OPTIONAL
+
+  # >>> OPTIONAL if artifacts are published as GitHub release assets (needs gh, authenticated via GH_TOKEN or gh auth login)
+  upload-gh-release:
+    desc: Create the GitHub release vVERSION and attach ASSETS (space-separated paths)
+    requires:
+      vars:
+        - VERSION
+        - ASSETS
+    vars:
+      TAG: "v{{.VERSION}}"
+    preconditions:
+      - sh: gh auth status >/dev/null 2>&1
+        msg: "gh is not authenticated. Run 'gh auth login' or set GH_TOKEN in .env."
+      - sh: '! gh release view "{{.TAG}}" >/dev/null 2>&1'
+        msg: "Release {{.TAG}} already exists. Bump VERSION."
+    cmds:
+      - task: check-version-format
+        vars: { VERSION: "{{.VERSION}}" }
+      - gh release create "{{.TAG}}" {{.ASSETS}} --title "{{.TAG}}" --generate-notes
+  # <<< OPTIONAL

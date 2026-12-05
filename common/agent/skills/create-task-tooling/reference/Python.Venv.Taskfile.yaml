@@ -1,0 +1,49 @@
+version: "3"
+
+vars:
+  VENV_PATH:
+    ref: joinPath .ROOT_DIR ".venv"
+  # >>> EXAMPLE the file the dependencies are installed from
+  REQUIREMENTS:
+    ref: joinPath .ROOT_DIR "requirements.txt"
+  # <<< EXAMPLE
+
+tasks:
+  init:
+    desc: Create the virtual env if it does not exist
+    cmds:
+      - rm -rf {{.VENV_PATH}}
+      - python3 -m venv {{.VENV_PATH}}
+      - task: run:pip install --upgrade pip
+    status:
+      - test -f {{.VENV_PATH}}/bin/python3
+
+  install:
+    desc: Install the requirements into the virtual env
+    deps: [init]
+    cmds:
+      - task: run:pip install -r {{.REQUIREMENTS}}
+    sources:
+      - "{{.REQUIREMENTS}}"
+
+  clean:
+    desc: Delete the virtual env
+    cmds:
+      - rm -rf {{.VENV_PATH}}
+    status:
+      - test ! -d {{.VENV_PATH}}
+
+  reset:
+    desc: Recreate the virtual env from scratch
+    cmds:
+      - task: clean
+      - task: install
+
+  # Runs any command inside the venv: `task python:venv:run:pytest -x`.
+  # DIR is absolute, relative to the caller's working directory, or defaults to the repo root.
+  run:*:
+    dir: "{{if empty .DIR}}{{.ROOT_DIR}}{{else if isAbs .DIR}}{{.DIR}}{{else}}{{joinPath .USER_WORKING_DIR .DIR}}{{end}}"
+    vars:
+      COMMAND: "{{index .MATCH 0}}"
+    cmds:
+      - ". {{.VENV_PATH}}/bin/activate && {{.COMMAND}}"

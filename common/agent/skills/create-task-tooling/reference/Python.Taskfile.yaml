@@ -1,0 +1,89 @@
+version: "3"
+
+vars:
+  # >>> EXAMPLE space-separated source folders the checks run on
+  PYTHON_SRC_DIRS: "src tests"
+  # <<< EXAMPLE
+
+includes:
+  venv:
+    taskfile: Python.Venv.Taskfile.yaml
+
+tasks:
+  init:
+    desc: Create the virtual env and install the requirements
+    deps: [venv:init]
+    cmds:
+      - task: venv:install
+
+  internal:format-helper:
+    internal: true
+    deps: [venv:init]
+    requires:
+      vars:
+        - name: MODE
+          enum: [default, diff, check]
+    vars:
+      TARGETS: "{{.TARGETS | default .PYTHON_SRC_DIRS}}"
+    # >>> EXAMPLE the formatters this project configures
+    cmds:
+      - task: venv:run:isort {{if eq .MODE "diff"}}--diff {{else if eq .MODE "check"}}--check-only {{end}}{{.TARGETS}}
+      - task: venv:run:black {{if eq .MODE "diff"}}--diff --color {{else if eq .MODE "check"}}--check {{end}}{{.TARGETS}}
+    # <<< EXAMPLE
+
+  format:
+    desc: Format the Python sources in place
+    cmds:
+      - task: internal:format-helper
+        vars: { MODE: default }
+
+  format-diff:
+    desc: Show the formatting changes without applying them
+    cmds:
+      - task: internal:format-helper
+        vars: { MODE: diff }
+
+  lint:
+    desc: Lint the Python sources
+    deps: [venv:init]
+    vars:
+      TARGETS: "{{.TARGETS | default .PYTHON_SRC_DIRS}}"
+    # >>> EXAMPLE the linters this project configures
+    cmds:
+      - task: venv:run:ruff check {{.TARGETS}}
+      - task: venv:run:codespell {{.TARGETS}}
+    # <<< EXAMPLE
+
+  typecheck:
+    desc: Type-check the Python sources
+    deps: [venv:init]
+    # >>> EXAMPLE the type checker this project configures
+    cmds:
+      - task: venv:run:pyright {{.PYTHON_SRC_DIRS}}
+    # <<< EXAMPLE
+
+  check:
+    desc: Run all checks without modifying files (CI-safe)
+    cmds:
+      - task: internal:format-helper
+        vars: { MODE: check }
+      - task: lint
+      - task: typecheck
+
+  check-git:
+    desc: Run the checks on the staged Python files only (pre-commit)
+    vars:
+      # tr joins the file list into one line, so it fits into a single command
+      FORMAT_TARGETS:
+        sh: git diff --cached --name-only --diff-filter=ACM | grep -E '\.(py|pyi|ipynb)$' | tr '\n' ' '
+      LINT_TARGETS:
+        sh: git diff --cached --name-only --diff-filter=ACM | grep -E '\.(py|pyi)$' | tr '\n' ' '
+    cmds:
+      # `if:` on a task call needs Task >= 3.38
+      - task: internal:format-helper
+        vars: { MODE: check, TARGETS: "{{.FORMAT_TARGETS}}" }
+        if: '[ -n "{{trim .FORMAT_TARGETS}}" ]'
+      - task: lint
+        vars: { TARGETS: "{{.LINT_TARGETS}}" }
+        if: '[ -n "{{trim .LINT_TARGETS}}" ]'
+      - task: typecheck

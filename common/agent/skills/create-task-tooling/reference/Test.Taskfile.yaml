@@ -1,0 +1,28 @@
+version: "3"
+
+includes:
+  # >>> OPTIONAL if the suites run in the Python venv
+  venv:
+    taskfile: Python.Venv.Taskfile.yaml
+    internal: true
+  # <<< OPTIONAL
+
+vars:
+  # >>> EXAMPLE the folder of the test suite
+  API_TEST_PATH: "tests/api"
+  # <<< EXAMPLE
+
+tasks:
+  # >>> EXAMPLE one task per <env>-<suite>; pass the target from the config map, forward extra args with `task test:dev-api -- -k smoke`
+  dev-api:
+    desc: Run the API tests against the local dev environment
+    deps: [venv:init]
+    cmds:
+      - task: venv:run:pytest {{.API_TEST_PATH}} --url {{.EXAMPLE_CONFIG_MAP.dev.URL}} {{.CLI_ARGS}}
+
+  prod-api:
+    desc: Run the API tests against prod
+    deps: [venv:init]
+    cmds:
+      - task: venv:run:pytest {{.API_TEST_PATH}} --url {{.EXAMPLE_CONFIG_MAP.prod.URL}} {{.CLI_ARGS}}
+  # <<< EXAMPLE
