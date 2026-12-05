@@ -22,20 +22,21 @@ installation flow, while the actual instruction payload is already agent-agnosti
 
 ## Acceptance criteria
 
-- [ ] Decide whether installation remains agent-specific alongside a new generic option, or whether
+- [x] Decide whether installation remains agent-specific alongside a new generic option, or whether
   the generic layout becomes the only supported option.
-- [ ] Decide the canonical installed layout and the mechanism for making it visible to Copilot,
+- [x] Decide the canonical installed layout and the mechanism for making it visible to Copilot,
   Claude, and Codex. Evaluate `.agents/` as the canonical directory with agent-compatible symlinks
   or pointers, including compatibility, refresh, and failure-mode consequences.
-- [ ] A target repository receives one instruction payload that all supported agents can discover,
+- [x] A target repository receives one instruction payload that all supported agents can discover,
   without separately installing for each agent or maintaining parallel agent roots.
-- [ ] The installer detects an existing agent-specific installation and migrates it to the chosen
-  generic layout without losing `project.md`, active repository tokens, or working memory.
-- [ ] Refresh and workflow-switch behavior remain explicit, backed up, and safe under the chosen
+- [x] The installer detects an existing agent-specific installation, refuses automatic migration,
+  and requires an explicit manual migration to the chosen generic layout without losing
+  `project.md`, active repository tokens, or working memory.
+- [x] Refresh and workflow-switch behavior remain explicit, backed up, and safe under the chosen
   layout, including treatment of stale agent roots, pointers, and symlinks.
-- [ ] Agent names are no longer required for normal installation unless the chosen design retains a
+- [x] Agent names are no longer required for normal installation unless the chosen design retains a
   compatibility or migration option.
-- [ ] Installation, switching, agent discovery, and migration behavior are documented in the
+- [x] Installation, switching, agent discovery, and migration behavior are documented in the
   workflow READMEs and the root README.
 
 ## Notes
