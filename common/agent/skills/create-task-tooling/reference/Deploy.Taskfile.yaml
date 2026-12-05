@@ -1,0 +1,67 @@
+version: "3"
+
+includes:
+  common:
+    taskfile: Common.Taskfile.yaml
+    internal: true
+  build: ./Deploy.Build.Taskfile.yaml
+  # >>> OPTIONAL if the pipeline publishes artifacts
+  upload: ./Deploy.Upload.Taskfile.yaml
+  # <<< OPTIONAL
+
+tasks:
+  # >>> EXAMPLE one task per target environment
+  prod:
+    desc: Build, upload, and deploy VERSION to prod
+    requires:
+      vars:
+        - VERSION
+    deps:
+      - task: common:check-version-format
+        vars: { VERSION: "{{.VERSION}}" }
+      # >>> OPTIONAL if releases must come from a clean trunk and bump the version
+      - task: common:check-repo-state
+      - task: common:check-version-bump
+        vars: { VERSION: "{{.VERSION}}" }
+      # <<< OPTIONAL
+    cmds:
+      - task: build:prod
+        vars: { VERSION: "{{.VERSION}}" }
+      # >>> OPTIONAL if the pipeline publishes artifacts
+      - task: upload:prod
+        vars: { VERSION: "{{.VERSION}}" }
+      # <<< OPTIONAL
+      # >>> OPTIONAL if something gets deployed
+      - task: internal:deploy
+        vars: { VERSION: "{{.VERSION}}", ENVIRONMENT: prod }
+      # <<< OPTIONAL
+  # <<< EXAMPLE
+
+  # >>> OPTIONAL if something gets deployed
+  internal:deploy:
+    internal: true
+    requires:
+      vars:
+        - VERSION
+        - name: ENVIRONMENT
+          # >>> EXAMPLE the deployable environments
+          enum: [prod]
+          # <<< EXAMPLE
+    # >>> EXAMPLE how this project rolls a version out - here: mirror manifests into a GitOps repo; could be kubectl/helm, a deploy hook, rsync, …
+    vars:
+      MANIFEST_SRC:
+        ref: joinPath .ROOT_DIR "deployment"
+      MANIFEST_TMP:
+        ref: joinPath .SCRATCH_DIR "deploy"
+      GITOPS_REPO: "{{(get .EXAMPLE_CONFIG_MAP .ENVIRONMENT).GITOPS_REPO}}"
+    cmds:
+      - rm -rf {{.MANIFEST_TMP}}
+      - git clone {{.GITOPS_REPO}} {{.MANIFEST_TMP}}
+      - find {{.MANIFEST_TMP}} -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+      - cp -a {{.MANIFEST_SRC}}/. {{.MANIFEST_TMP}}/
+      - git -C {{.MANIFEST_TMP}} add -A
+      - 'git -C {{.MANIFEST_TMP}} commit --allow-empty -m "deploy: {{.ENVIRONMENT}} {{.VERSION}}"'
+      - git -C {{.MANIFEST_TMP}} push
+      - rm -rf {{.MANIFEST_TMP}}
+    # <<< EXAMPLE
+  # <<< OPTIONAL

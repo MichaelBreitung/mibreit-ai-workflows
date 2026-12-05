@@ -1,0 +1,13 @@
+fastapi
+gunicorn
+httpx
+pydantic
+uvicorn[standard]
+# >>> OPTIONAL SQL database
+alembic
+psycopg[binary]
+sqlalchemy
+# <<< OPTIONAL
+# >>> OPTIONAL OIDC authentication
+pyjwt[crypto]
+# <<< OPTIONAL

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling", "hatch-requirements-txt"]
+build-backend = "hatchling.build"
+
+[project]
+# >>> EXAMPLE the distribution name, purpose, and author
+name = "example-app"
+description = "Example FastAPI service"
+authors = [{ name = "Example Author", email = "author@example.org" }]
+# <<< EXAMPLE
+requires-python = ">=3.11"
+classifiers = ["Programming Language :: Python :: 3"]
+dynamic = ["version", "dependencies"]
+
+[tool.hatch.version]
+# >>> EXAMPLE the package folder
+path = "src/example_app/__init__.py"
+# <<< EXAMPLE
+
+[tool.hatch.metadata.hooks.requirements_txt]
+files = ["requirements.txt"]

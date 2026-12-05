@@ -1,0 +1,61 @@
+version: "3"
+
+includes:
+  # >>> OPTIONAL one include per language area that has an init task
+  python:
+    taskfile: Python.Taskfile.yaml
+    internal: true
+  # <<< OPTIONAL
+
+vars:
+  ENV_FILE:
+    ref: joinPath .ROOT_DIR ".env"
+
+tasks:
+  dev:
+    desc: Prepare the local development environment (.env skeleton and all dependencies)
+    cmds:
+      - task: internal:envfile
+      # >>> OPTIONAL one call per dependency install
+      - task: internal:install-python-dependencies
+      - task: internal:install-node-dependencies
+      # <<< OPTIONAL
+
+  internal:envfile:
+    internal: true
+    # >>> EXAMPLE every key the tasks read from .env; secrets stay empty, harmless local defaults may be filled
+    cmd: |
+      cat > {{.ENV_FILE}} <<'EOF'
+      # Registry / release credentials
+      EXAMPLE_REGISTRY_USER=
+      EXAMPLE_REGISTRY_PASSWORD=
+      GH_TOKEN=
+
+      # Test environment
+      DEV_TEST_USER_PASSWORD=
+      EOF
+    # <<< EXAMPLE
+    status:
+      - test -f {{.ENV_FILE}}
+    silent: true
+
+  # >>> OPTIONAL if the project has Python code
+  internal:install-python-dependencies:
+    internal: true
+    cmds:
+      - task: python:init
+  # <<< OPTIONAL
+
+  # >>> OPTIONAL if the project has a Node package
+  internal:install-node-dependencies:
+    internal: true
+    # >>> EXAMPLE the folder holding package.json
+    dir: '{{joinPath .ROOT_DIR "web"}}'
+    # <<< EXAMPLE
+    cmd: npm install
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+  # <<< OPTIONAL

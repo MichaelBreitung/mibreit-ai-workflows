@@ -1,0 +1,32 @@
+version: "3"
+
+dotenv: ['.env']
+
+# Global vars - propagated into the includes, too
+vars:
+  TRUNK_BRANCH: main
+  SCRATCH_DIR:
+    ref: joinPath .ROOT_DIR "temp"
+  # >>> EXAMPLE one entry per environment; the keys are whatever the tasks of this project need
+  EXAMPLE_CONFIG_MAP:
+    map:
+      dev:
+        URL: "http://localhost:8000"
+      prod:
+        URL: "https://example.org"
+        REGISTRY: "ghcr.io/example-org/"
+        GITOPS_REPO: "git@github.com:example-org/deployment.git"
+  # <<< EXAMPLE
+
+includes:
+  init: ./taskfiles/Init.Taskfile.yaml
+  common: ./taskfiles/Common.Taskfile.yaml
+  # >>> OPTIONAL one include per language area
+  python: ./taskfiles/Python.Taskfile.yaml
+  # <<< OPTIONAL
+  # >>> OPTIONAL if the project has test suites
+  test: ./taskfiles/Test.Taskfile.yaml
+  # <<< OPTIONAL
+  # >>> OPTIONAL if the project has a pipeline; name the namespace deploy or release
+  deploy: ./taskfiles/Deploy.Taskfile.yaml
+  # <<< OPTIONAL

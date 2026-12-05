@@ -1,0 +1,29 @@
+version: "3"
+
+includes:
+  common:
+    taskfile: ./Common.Taskfile.yaml
+    internal: true
+
+tasks:
+  # >>> EXAMPLE one task per target environment, one call per published artifact
+  prod:
+    desc: Publish all artifacts for prod
+    requires:
+      vars:
+        - VERSION
+    cmds:
+      # >>> OPTIONAL if container images are pushed to a registry (log in via `docker login --password-stdin`, never on the command line)
+      - task: common:upload-image
+        vars:
+          IMAGE_NAME: backend
+          REGISTRY: "{{.EXAMPLE_CONFIG_MAP.prod.REGISTRY}}"
+          VERSION: "{{.VERSION}}"
+      # <<< OPTIONAL
+      # >>> OPTIONAL if file artifacts are published as a GitHub release
+      - task: common:upload-gh-release
+        vars:
+          VERSION: "{{.VERSION}}"
+          ASSETS: '{{joinPath .ROOT_DIR "web/dist/example.iife.js"}}'
+      # <<< OPTIONAL
+  # <<< EXAMPLE
