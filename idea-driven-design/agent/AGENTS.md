@@ -1,21 +1,11 @@
 # Agent Instructions
 
-> These instructions are generic and shared across repositories. They become
-> repo-specific in two passes:
->
-> 1. `onboarding.sh` copies them into the agent's folder and rewrites the
->    **agent layout** placeholders: `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`.
-> 2. The `onboarding` skill rewrites the **repository** placeholders —
->    `{{DOC_ROOT}}`, `{{TRUNK_BRANCH}}`, `{{SCRATCH_DIR}}` — resolves every
->    `<!-- ONBOARD: ... -->` marker, and fills `{{AGENT_ROOT}}/project.md`.
->
-> If you still see a `{{...}}` placeholder or an `ONBOARD` marker in these files,
-> this repository is **not onboarded**. Say so and offer to run the `onboarding`
-> skill — never guess the missing values.
+> If any `{{...}}` placeholder or `ONBOARD` marker remains below, this repository is not onboarded.
+> Say so and offer to run the `onboarding` skill — never guess the missing values.
 
 ## Project Profile
 
-`{{AGENT_ROOT}}/project.md` is the onboarding result for *this* repository: the rough idea, the vision
+`.agents/project.md` is the onboarding result for *this* repository: the rough idea, the vision
 document's path, the trunk branch, the scratch directory, the commands that build and run the project,
 and any repo-specific skills or coding rules. Read it before the first task of a session. It is owned by
 the `onboarding` skill and is never overwritten by re-running an onboarding script, so generic updates
@@ -26,7 +16,7 @@ if you are looking for a ticket, you are in the wrong loop.
 
 ## Shared Rules
 
-`{{AGENT_ROOT}}/rules/` holds conventions that more than one skill needs:
+`.agents/rules/` holds conventions that more than one skill needs:
 
 | File | Owns |
 |---|---|
@@ -38,12 +28,12 @@ These files are **additive: all of them always apply**, and none is ever pruned 
 
 A skill that needs a shared rule **reads the file directly** and applies it. Never delegate to another
 skill to apply a rule, and never restate a rule's content inside a skill — the file in `rules/` is the
-single source. Project-specific deviations belong in `{{AGENT_ROOT}}/project.md`, because the files in
+single source. Project-specific deviations belong in `.agents/project.md`, because the files in
 `rules/` are replaced whenever the generic instruction set is re-installed.
 
 ## Source of Truth
 
-The **vision document** named in `{{AGENT_ROOT}}/project.md` is the single source of truth for what this
+The **vision document** named in `.agents/project.md` is the single source of truth for what this
 POC has to show: who it is for, the demonstration that would convince a sceptic, the capabilities that
 carry it, the non-goals, and the bets still open. Read it before planning or building anything, and
 quote it when answering "should we build X?".
@@ -70,7 +60,7 @@ Work in an idea-driven loop — structured vibe coding, aimed at a POC that make
 
 **Capture as you go.** Whenever a decision, a hard constraint, a quality goal, a deliberate shortcut, or
 a domain term surfaces — in an interview, a plan, or mid-implementation — write it into
-`{{DOC_ROOT}}/architecture-notes/` in that same step, as `{{AGENT_ROOT}}/rules/architecture-notes.md`
+`{{DOC_ROOT}}/architecture-notes/` in that same step, as `.agents/rules/architecture-notes.md`
 prescribes. This material carries over almost verbatim into the later architecture documentation, and
 the reason behind a choice is never clearer than in the moment it is made.
 
@@ -79,9 +69,9 @@ shortcut, it is a defect in the handover.
 
 ## Working Memory
 
-`{{AGENT_ROOT}}/context/` holds the agent's working memory for the slice in flight, committed to the
+`.agents/context/` holds the agent's working memory for the slice in flight, committed to the
 slice branch so the memory travels with the code it describes.
-`{{AGENT_ROOT}}/context/INSTRUCTIONS.md` owns how it is used — read it before writing anything in that
+`.agents/context/INSTRUCTIONS.md` owns how it is used — read it before writing anything in that
 folder. Two commitments it makes, because every skill in the loop depends on them:
 
 - Writing `current-slice.md` is the **first action** of a slice, before any code exists. A plan presented
@@ -92,7 +82,7 @@ folder. Two commitments it makes, because every skill in the loop depends on the
 
 ## Skills
 
-The detailed conventions for each step of the loop live in the skills under `{{AGENT_ROOT}}/skills/`.
+The detailed conventions for each step of the loop live in the skills under `.agents/skills/`.
 
 | Skill | Loop step | Use for |
 |---|---|---|
@@ -103,7 +93,7 @@ The detailed conventions for each step of the loop live in the skills under `{{A
 | `harden` | 5 | Decide what survives the POC, complete the architecture notes, and leave the repository ready for an architecture-driven loop — naming the options without installing anything |
 
 Skills this repository adds on top of the shared set — anything relying on conventions that are not
-generic — are described in `{{AGENT_ROOT}}/project.md`.
+generic — are described in `.agents/project.md`.
 
 ## Coding Rules
 
@@ -120,7 +110,7 @@ this should lead to self-explanatory results that don't require function or clas
 complex algorithms or workflows, you are allowed to add explanatory comments.
 
 Keep throwaway output — drafts, generated reports, scratch notes — in the scratch directory named in
-`{{AGENT_ROOT}}/project.md`, never elsewhere in the repository.
+`.agents/project.md`, never elsewhere in the repository.
 
-`{{AGENT_ROOT}}/project.md` may add repo-specific coding rules; where they conflict with the above, the
+`.agents/project.md` may add repo-specific coding rules; where they conflict with the above, the
 repo-specific rule wins.

@@ -6,7 +6,7 @@ description:
 
 # Slice Build
 
-Make the demo in `{{AGENT_ROOT}}/context/current-slice.md` happen — end to end, on real input, in one
+Make the demo in `.agents/context/current-slice.md` happen — end to end, on real input, in one
 session.
 
 **The demo is the definition of done.** `## Demonstrates` decides what ships in this slice. Code that
@@ -30,14 +30,14 @@ and changing what the POC must prove is `vision-refine`'s.
 
 ## Step 0 — Load the plan
 
-- Read `{{AGENT_ROOT}}/context/current-slice.md`. It is the plan; it was already confirmed with the
+- Read `.agents/context/current-slice.md`. It is the plan; it was already confirmed with the
   developer in `slice-plan`, so do not re-present it for approval.
   - **The skeleton** → stop and offer `slice-plan`. Never build from a slice that was never cut.
   - **A different slice than the one you were asked about** → you are probably on the wrong branch.
     Stop and check with the developer before touching the file.
   - **A slice with unticked steps** → resume from the first unticked step; do not restart it.
-- Read `{{AGENT_ROOT}}/project.md` for the build, test, and run commands, and
-  `{{AGENT_ROOT}}/{{GUIDELINES_FILE}}` for the coding rules that apply.
+- Read `.agents/project.md` for the build, test, and run commands, and
+  `.agents/AGENTS.md` for the coding rules that apply.
 - Read `{{DOC_ROOT}}/architecture-notes/decisions.md` and `constraints.md`, so the implementation
   follows the standing entries instead of quietly departing from them.
 
@@ -55,7 +55,7 @@ and changing what the POC must prove is `vision-refine`'s.
   answer back into `## Open questions` as it arrives. Leave the questions that block later steps for
   when you reach them.
 - **Decisions to take:** settle each one you need now, write it into
-  `{{DOC_ROOT}}/architecture-notes/decisions.md` as `{{AGENT_ROOT}}/rules/architecture-notes.md`
+  `{{DOC_ROOT}}/architecture-notes/decisions.md` as `.agents/rules/architecture-notes.md`
   prescribes, and remove it from the list in the working memory.
 - Ask nothing the plan already answers. The developer confirmed this slice once; re-litigating it here
   spends the session the slice was supposed to use.
@@ -66,7 +66,7 @@ Work the build plan top to bottom:
 
 1. Propose the change for one file, then move on only once it is addressed.
 2. Run the command from `project.md` that shows the step worked.
-3. Tick the step in `{{AGENT_ROOT}}/context/current-slice.md` and commit the memory update with the
+3. Tick the step in `.agents/context/current-slice.md` and commit the memory update with the
    code step it describes.
 
 Keep the demo reachable at every tick. A step that leaves nothing runnable is two half-steps — split it,
@@ -119,7 +119,7 @@ being built stops being a slice.
 for itself; broad unit coverage does not belong in a POC slice. `harden` decides later what deserves
 real tests.
 
-**Style still applies** — follow `{{AGENT_ROOT}}/{{GUIDELINES_FILE}}` and any repository-specific rules
+**Style still applies** — follow `.agents/AGENTS.md` and any repository-specific rules
 in `project.md`. Prototype-grade is about scope and polish, never about writing code nobody can read.
 
 **Respect the standing entries** — follow the architecture notes, or supersede an entry explicitly when

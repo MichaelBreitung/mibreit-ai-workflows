@@ -18,13 +18,13 @@ Use this skill when the user asks to:
 
 ## The Style Contract
 
-`{{AGENT_ROOT}}/rules/mermaid-diagrams.md` owns the target look: the `<style>` header, the palette,
+`.agents/rules/mermaid-diagrams.md` owns the target look: the `<style>` header, the palette,
 the per-diagram templates, the checklist, and the gotchas. Read it and apply it directly. A palette
-recorded in `{{AGENT_ROOT}}/project.md` overrides the default there.
+recorded in `.agents/project.md` overrides the default there.
 
 ## Workflow
 
-1. **Read `{{AGENT_ROOT}}/rules/mermaid-diagrams.md`**, plus the project palette in `{{AGENT_ROOT}}/project.md` if one is recorded. Keep the palette identical across the whole file.
+1. **Read `.agents/rules/mermaid-diagrams.md`**, plus the project palette in `.agents/project.md` if one is recorded. Keep the palette identical across the whole file.
 2. **Ensure the `<style>` header exists once** at the very top of the Markdown file. Do not duplicate it.
 3. **Normalize each diagram:**
    - Convert `flowchart` → `graph`.
@@ -32,4 +32,4 @@ recorded in `{{AGENT_ROOT}}/project.md` overrides the default there.
    - For graphs: add the `classDef` lines for the roles used and a `class` assignment for every node.
    - For sequence diagrams: add the `themeVariables` block.
    - Remove any conflicting/leftover inline styling.
-4. **Verify the result against the checklist** in `{{AGENT_ROOT}}/rules/mermaid-diagrams.md`.
+4. **Verify the result against the checklist** in `.agents/rules/mermaid-diagrams.md`.

@@ -5,18 +5,18 @@
 
 ## Project Profile
 
-`{{AGENT_ROOT}}/project.md` is this repository's onboarding result: the documentation map, trunk
+`.agents/project.md` is this repository's onboarding result: the documentation map, trunk
 branch, active ticket system, and any repo-specific skills or coding rules. Read it before the first
 task of a session.
 
 Everything specific to the ticket system — id format, how tickets are fetched and created, markup
-dialect and its gotchas — lives in the ticket system profile at `{{AGENT_ROOT}}/ticket-systems/` that
+dialect and its gotchas — lives in the ticket system profile at `.agents/ticket-systems/` that
 `project.md` names as `{{TICKET_PROFILE}}`. Swapping ticket backends means adding a sibling profile
 and changing that one line — no skill is touched.
 
 ## Shared Rules
 
-`{{AGENT_ROOT}}/rules/` holds conventions that more than one skill needs, and all of them always
+`.agents/rules/` holds conventions that more than one skill needs, and all of them always
 apply:
 
 | File | Owns |
@@ -26,12 +26,12 @@ apply:
 
 A skill that needs a shared rule reads the file directly and applies it — never restate a rule's
 content inside a skill; the file in `rules/` is the single source. Record a project-specific
-deviation in `{{AGENT_ROOT}}/project.md` instead, because `rules/` is replaced on every re-install.
+deviation in `.agents/project.md` instead, because `rules/` is replaced on every re-install.
 
 ## Source of Truth
 
 `{{DOC_ROOT}}` is the single source of truth for this project's design. Read the relevant file — see
-the Documentation Map in `{{AGENT_ROOT}}/project.md` for which file covers what — before answering
+the Documentation Map in `.agents/project.md` for which file covers what — before answering
 questions or changing code.
 
 ## Workflow
@@ -48,13 +48,13 @@ Work in an architecture-driven loop to keep technical debt low and design intent
 
 ## Working Memory
 
-`{{AGENT_ROOT}}/context/current-feature.md` holds the agent's working memory for the ticket in flight — the build plan, open questions, provisional decisions, and flagged findings. It is committed to the feature branch, so checking out the branch restores that state, and a fresh or compacted session can resume mid-feature from that file alone. Read `{{AGENT_ROOT}}/context/INSTRUCTIONS.md` for its lifecycle and rules.
+`.agents/context/current-feature.md` holds the agent's working memory for the ticket in flight — the build plan, open questions, provisional decisions, and flagged findings. It is committed to the feature branch, so checking out the branch restores that state, and a fresh or compacted session can resume mid-feature from that file alone. Read `.agents/context/INSTRUCTIONS.md` for its lifecycle and rules.
 
 Writing it is the **first action** when implementation starts — a real file change, before any code is proposed or any question is asked; presenting a plan in chat does not count. The developer then confirms the recorded goal, plan, and decisions before implementation begins, even when there was nothing to ask. `{{DOC_ROOT}}` remains the single source of truth: **Reconcile** promotes what is provisional — decisions into `{{DOC_ROOT}}`, new problems into a ticket — and resetting the working memory to its skeleton is the last commit on a feature branch, so **`{{TRUNK_BRANCH}}` never has an active feature**. Step 5 is the exception: the final review stays clean-slate and must not read working memory.
 
 ## Skills
 
-The detailed conventions for each step of the loop live in the skills under `{{AGENT_ROOT}}/skills/`. Don't restate their rules here. Agents that discover skills natively offer them by name; agents that don't can read `{{AGENT_ROOT}}/skills/<name>/SKILL.md` directly as a file.
+The detailed conventions for each step of the loop live in the skills under `.agents/skills/`. Don't restate their rules here. Agents that discover skills natively offer them by name; agents that don't can read `.agents/skills/<name>/SKILL.md` directly as a file.
 
 | Skill | Loop step | Use for |
 |---|---|---|
@@ -64,10 +64,10 @@ The detailed conventions for each step of the loop live in the skills under `{{A
 | `ticket-solve` | 3, 4 | Implement a ticket and reconcile the docs afterwards |
 | `final-review` | 5 | Clean-slate review of a feature branch before merge |
 
-Skills this repository adds on top of the shared set — anything relying on conventions that are not generic — are described in `{{AGENT_ROOT}}/project.md`.
+Skills this repository adds on top of the shared set — anything relying on conventions that are not generic — are described in `.agents/project.md`.
 
 ## Coding Rules
 
 Add comments or documentation only to a package's main interfaces, or to explain a genuinely complex algorithm or workflow. Otherwise write clearly structured, self-explanatory code that needs none.
 
-`{{AGENT_ROOT}}/project.md` may add repo-specific coding rules; where they conflict with the above, the repo-specific rule wins.
+`.agents/project.md` may add repo-specific coding rules; where they conflict with the above, the repo-specific rule wins.

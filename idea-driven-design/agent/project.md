@@ -1,7 +1,7 @@
 # Project Profile
 
 The onboarding result for **this** repository — the one repo-specific file in the agent instruction
-set. Everything else under `{{AGENT_ROOT}}/` is generic and is replaced when the instruction set is
+set. Everything else under `.agents/` is generic and is replaced when the instruction set is
 re-installed; this file is preserved.
 
 Owned by the `onboarding` skill. Read it before the first task of a session.
@@ -43,19 +43,19 @@ CI actually runs. Mark any command that is slow, destructive, or must not be run
 
 ## Diagram Style
 
-The shared Mermaid style contract is `{{AGENT_ROOT}}/rules/mermaid-diagrams.md`, including the
+The shared Mermaid style contract is `.agents/rules/mermaid-diagrams.md`, including the
 default palette.
 
 <!-- ONBOARD:diagram-style
 Only fill this in if this repository's diagrams deviate from the default palette in
-`{{AGENT_ROOT}}/rules/mermaid-diagrams.md` — then record the role names and colors used here, and
+`.agents/rules/mermaid-diagrams.md` — then record the role names and colors used here, and
 note that they override the default. If the diagrams follow the default, delete this whole section.
 -->
 
 ## Repository-Specific Skills
 
 <!-- ONBOARD:local-skills
-Skills under `{{AGENT_ROOT}}/skills/` that are not part of the shared set because they rely on
+Skills under `.agents/skills/` that are not part of the shared set because they rely on
 conventions or tooling specific to this repository. One line each: name and what it is for.
 Delete this whole section if there are none.
 -->
@@ -63,7 +63,7 @@ Delete this whole section if there are none.
 ## Repository-Specific Coding Rules
 
 <!-- ONBOARD:coding-rules
-Coding rules that apply on top of the generic ones in the guidelines file. Where a rule here
+Coding rules that apply on top of the generic ones in `AGENTS.md`. Where a rule here
 conflicts with a generic one, the rule here wins.
 Delete this whole section if there are none.
 -->

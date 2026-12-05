@@ -1,14 +1,14 @@
 # Agent Working Memory
 
-`{{AGENT_ROOT}}/context/` is the agent's **working memory** for the feature currently being implemented. It is **committed to the feature branch**, so the memory travels with the code it describes: checking out a branch restores that feature's state, and switching branches switches memory. Working memory is scratch state for one branch — never a deliverable that reaches `{{TRUNK_BRANCH}}`.
+`.agents/context/` is the agent's **working memory** for the feature currently being implemented. It is **committed to the feature branch**, so the memory travels with the code it describes: checking out a branch restores that feature's state, and switching branches switches memory. Working memory is scratch state for one branch — never a deliverable that reaches `{{TRUNK_BRANCH}}`.
 
 Its purpose is recovery. When a session is compacted, restarted, or handed to another agent mid-feature, reading `current-feature.md` must be enough to know what we are building, how far we got, and what is still unanswered — without re-deriving it from the ticket, the diff, and chat history.
 
 ## Relation to the Source of Truth
 
-`{{DOC_ROOT}}` stays the single source of truth (see `{{AGENT_ROOT}}/{{GUIDELINES_FILE}}`). Working memory never competes with it:
+`{{DOC_ROOT}}` stays the single source of truth (see `.agents/AGENTS.md`). Working memory never competes with it:
 
-| | `{{DOC_ROOT}}` | `{{AGENT_ROOT}}/context/` |
+| | `{{DOC_ROOT}}` | `.agents/context/` |
 |---|---|---|
 | Scope | intended design of the system | one in-flight ticket |
 | Lifetime | permanent, lives on `{{TRUNK_BRANCH}}` | one feature branch, cleared before merge |
@@ -48,7 +48,7 @@ Working memory is written and read by `ticket-solve`, which owns steps 3–4 of 
    - A different ticket → do not overwrite; confirm the branch with the user first (see Branch Scoping).
 2. **Fill & confirm** — the build plan and the open questions are written **before any code is proposed**, and the open questions are put to the user in one focused round. Answers are written back into the file as they arrive, so a later agent inherits the answers instead of re-asking. The filled-in file is then explicitly confirmed by the user before implementation starts — unconditionally, even when there was nothing to ask. This is the developer's one cheap chance to correct the goal, the plan, and the decisions the agent took on their behalf, while nothing but a plan exists. Accepting the proposed file change does not count as that confirmation: it cannot express "yes, but differently". An explicit go-ahead does.
 3. **Track** — as implementation proceeds, tick off plan steps, record decisions taken along the way, and note anything flagged for later. Update the file when state actually changes, not after every tool call.
-4. **Promote & clear** — during **Reconcile**, move decisions into `{{DOC_ROOT}}` (and `README.md` where developer- or operator-facing behaviour changed) and hand flags to `ticket-draft`. Then reset `current-feature.md` to the skeleton and commit that reset — before the branch goes to `final-review`, so the reviewed diff contains no working memory at all. `git diff {{TRUNK_BRANCH}}...HEAD -- {{AGENT_ROOT}}/context/` coming back empty is the proof that this step is done.
+4. **Promote & clear** — during **Reconcile**, move decisions into `{{DOC_ROOT}}` (and `README.md` where developer- or operator-facing behaviour changed) and hand flags to `ticket-draft`. Then reset `current-feature.md` to the skeleton and commit that reset — before the branch goes to `final-review`, so the reviewed diff contains no working memory at all. `git diff {{TRUNK_BRANCH}}...HEAD -- .agents/context/` coming back empty is the proof that this step is done.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # Agent Working Memory
 
-`{{AGENT_ROOT}}/context/` is the agent's **working memory** for the slice currently in flight. It is
+`.agents/context/` is the agent's **working memory** for the slice currently in flight. It is
 **committed to the slice branch**, so the memory travels with the code it describes: checking out a
 branch restores that slice's state, and switching branches switches memory. Working memory is scratch
 state for one branch — never a deliverable that reaches `{{TRUNK_BRANCH}}`.
@@ -11,14 +11,14 @@ fakes, and what is still unanswered — without re-deriving it from the vision d
 chat history.
 
 It is not the scratch directory. Throwaway output — drafts, generated reports, pasted research — belongs
-in the scratch directory named in `{{AGENT_ROOT}}/project.md`, which is git-ignored. Working memory is
+in the scratch directory named in `.agents/project.md`, which is git-ignored. Working memory is
 committed, and stays short.
 
 ## Relation to the Sources of Truth
 
 Two documents outlive the slice; working memory does not compete with either:
 
-| | the vision document | `{{DOC_ROOT}}/architecture-notes/` | `{{AGENT_ROOT}}/context/` |
+| | the vision document | `{{DOC_ROOT}}/architecture-notes/` | `.agents/context/` |
 |---|---|---|---|
 | Scope | what the POC has to show | the arc42 material decided so far | one slice in flight |
 | Lifetime | permanent, lives on `{{TRUNK_BRANCH}}` | permanent, lives on `{{TRUNK_BRANCH}}` | one slice branch, cleared before merge |
@@ -29,7 +29,7 @@ Everything in working memory is **provisional**. It becomes durable only when it
 - what the slice taught about the idea → the vision document's `## Learnings`, and a re-ranked or
   retired capability where the answer moved one
 - a decision, constraint, quality goal, or domain term → the matching file under
-  `{{DOC_ROOT}}/architecture-notes/`, per `{{AGENT_ROOT}}/rules/architecture-notes.md`
+  `{{DOC_ROOT}}/architecture-notes/`, per `.agents/rules/architecture-notes.md`
 - a shortcut that is still in the code → a technical-debt entry, naming the slice that took it
 - an idea for a new capability → the vision document, via `vision-refine`
 
@@ -84,7 +84,7 @@ Working memory is written and read by three skills, one per step of the loop:
    demo turns out to be reachable only in a smaller form.
 3. **Review & clear** — `slice-review` promotes the file's content into the vision document and the
    architecture notes, then resets it to the skeleton and commits that reset last.
-   `git diff {{TRUNK_BRANCH}}...HEAD -- {{AGENT_ROOT}}/context/` coming back empty is the proof that this
+   `git diff {{TRUNK_BRANCH}}...HEAD -- .agents/context/` coming back empty is the proof that this
    step is done.
 
 ## Rules

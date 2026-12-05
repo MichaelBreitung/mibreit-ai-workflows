@@ -121,9 +121,9 @@ the resolver, to the workflow's `onboarding` skill, and to `project.md` in the s
   request matching its description) or user-invoked on purpose because it makes a decision belonging
   to the developer, not a step of the loop (`skill-authoring`, `kiss-text`, `mermaid-fix` are
   examples). Give a user-invoked skill `disable-model-invocation: true` in its frontmatter and leave
-  it out of the `guidelines/AGENTS.md` skill table — it still belongs in the workflow's `README.md`,
+  it out of the `AGENTS.md` skill table — it still belongs in the workflow's `README.md`,
   which lists everything shipped regardless of how it is invoked.
-- List a loop-driven skill in the workflow's `README.md` and the `guidelines/AGENTS.md` (skill table /
+- List a loop-driven skill in the workflow's `README.md` and the `AGENTS.md` (skill table /
   loop description). List a user-invoked skill in the `README.md` only.
 - If the loop's entry points changed, update the root `README.md` too.
 - If the skill needs a new answer from the user, extend the `onboarding` skill and `project.md`.

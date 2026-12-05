@@ -37,10 +37,8 @@ Use this skill when:
 
 ## Step 0 — Confirm the install
 
-- Locate the agent root (the folder holding `project.md`, `guidelines/`, `context/`, `skills/`,
+- Locate the agent root (the folder holding `project.md`, `AGENTS.md`, `context/`, `skills/`,
   `rules/`).
-- Check for leftover **agent-layout** placeholders (`{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`). If any
-  remain, `onboarding.sh` did not complete — stop and say so; re-running the script fixes it.
 - Check whether `token-mapping.json` already exists in the agent root. Its presence — not the absence
   of `ONBOARD` blocks — is the clean signal that this repository was onboarded before: it is a
   per-repo artifact this skill creates once, and `onboarding.sh` never ships or overwrites it. If it
@@ -112,7 +110,7 @@ block in place, keeping the surrounding prose and table structure.
 ## Step 5 — Run `resolve-tokens.sh`
 
 ```
-bash {{AGENT_ROOT}}/resolve-tokens.sh {{AGENT_ROOT}}
+bash .agents/resolve-tokens.sh .agents
 ```
 
 This substitutes the five simple tokens across every file in the agent root — deterministically, from
@@ -154,4 +152,3 @@ the developer at it, and stop — onboarding does not roll into the first task.
 - Re-running `onboarding.sh` later refreshes the generic files, preserves `project.md`, and — if
   `token-mapping.json` already exists — re-runs `resolve-tokens.sh` automatically. Re-run this 
   skill only if that refresh introduced new placeholders or if a convention actually changed.
-

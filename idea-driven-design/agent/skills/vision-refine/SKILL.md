@@ -33,7 +33,7 @@ Cutting the next slice is `slice-plan`'s job — this skill stops at the vision 
 
 ## Step 0 — Load the context
 
-- Read `{{AGENT_ROOT}}/project.md`: the **Vision / Idea** sketch, the **Vision document** path, the
+- Read `.agents/project.md`: the **Vision / Idea** sketch, the **Vision document** path, the
   documentation root, and the scratch directory.
 - If `project.md` still contains an `ONBOARD` marker or a `{{` placeholder, stop and say the
   repository is not onboarded, and offer the `onboarding` skill.
@@ -102,7 +102,7 @@ Use these sections, in this order:
 | `## Learnings` | appended by `slice-review`, newest first — leave the heading in place |
 
 Add a diagram only where it explains the idea faster than prose, and then follow
-`{{AGENT_ROOT}}/rules/mermaid-diagrams.md`, which owns the style and palette.
+`.agents/rules/mermaid-diagrams.md`, which owns the style and palette.
 
 Keep drafts, discarded variants, and pasted research in `{{SCRATCH_DIR}}` — the vision document itself
 holds only what the developer confirmed.
@@ -111,7 +111,7 @@ holds only what the developer confirmed.
 
 Refining a vision decides more than the vision: it settles technology the developer insists on, limits
 the POC has to respect, and terms the domain needs. Those never enter the vision document — write them
-into `{{DOC_ROOT}}/architecture-notes/` exactly as `{{AGENT_ROOT}}/rules/architecture-notes.md`
+into `{{DOC_ROOT}}/architecture-notes/` exactly as `.agents/rules/architecture-notes.md`
 prescribes, in the same round they came up, because they carry over into the architecture documentation
 once the POC holds.
 
@@ -143,7 +143,7 @@ back to Step 2 rather than editing around the objection.
 
 ## Step 5 — Sync `project.md` and hand over
 
-- Update the **Vision / Idea** section of `{{AGENT_ROOT}}/project.md` so its two or three sentences
+- Update the **Vision / Idea** section of `.agents/project.md` so its two or three sentences
   match the document, and fill the **Vision document** row with the confirmed path. `project.md` is
   what other skills read first; a stale summary there sends them to the wrong idea.
 - Recommend committing the vision document and `project.md` together.

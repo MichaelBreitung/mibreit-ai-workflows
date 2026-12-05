@@ -41,7 +41,7 @@ only visible once you've seen the rest of the document.
 **Agent audience** — cut aggressively; an agent needs the instruction, not the argument for it.
 - Keep one example per rule; drop every additional example that illustrates the same point.
 - Replace a list of "don't"s with the single direct instruction that would have prevented all of them
-  — see `{{AGENT_ROOT}}/skills/skill-authoring/SKILL.md` § Authoring Rules for the full pattern and
+  — see `.agents/skills/skill-authoring/SKILL.md` § Authoring Rules for the full pattern and
   reuse it rather than restating it here.
 - Cut a reason that only justifies the rule to a reader; keep a reason only when it tells the agent
   what to do in a case the rule doesn't spell out.

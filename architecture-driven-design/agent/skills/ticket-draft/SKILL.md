@@ -19,7 +19,7 @@ Use this skill when the user asks to:
 
 ### Step 0 — Load the ticket system profile
 
-Read the ticket system profile that `{{AGENT_ROOT}}/project.md` names as `{{TICKET_PROFILE}}` (e.g. `{{AGENT_ROOT}}/ticket-systems/local.md`). It owns everything system-specific: id format, how the ticket reaches the system, the markup dialect and its gotchas. This skill owns only *what belongs in* a ticket — never how it is formatted or filed.
+Read the ticket system profile that `.agents/project.md` names as `{{TICKET_PROFILE}}` (e.g. `.agents/ticket-systems/local.md`). It owns everything system-specific: id format, how the ticket reaches the system, the markup dialect and its gotchas. This skill owns only *what belongs in* a ticket — never how it is formatted or filed.
 
 If `{{TICKET_PROFILE}}` does not exist, stop and tell the user the repository is not onboarded for a ticket system; offer the `onboarding` skill.
 

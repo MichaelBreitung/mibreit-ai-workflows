@@ -7,7 +7,7 @@ to another skill.
 Read this file whenever you add, edit, or normalize a diagram. Every skill that touches a diagram
 reads it, so all diagrams in the project come out identical.
 
-If `{{AGENT_ROOT}}/project.md` records a project palette, that palette **overrides** the default
+If `.agents/project.md` records a project palette, that palette **overrides** the default
 below. This file is part of the generic instruction set and is replaced on every re-install, so
 record project-specific deviations in `project.md` instead.
 

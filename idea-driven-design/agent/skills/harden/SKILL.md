@@ -32,11 +32,11 @@ documentation skill owns the chapters, and reads the notes this skill completes.
 
 ## Step 0 — Confirm the POC is closed
 
-- Read `{{AGENT_ROOT}}/context/current-slice.md`. It must be the skeleton: a slice in flight goes to
+- Read `.agents/context/current-slice.md`. It must be the skeleton: a slice in flight goes to
   `slice-build` or `slice-review` first.
 - Confirm the working tree is clean and you are on `{{TRUNK_BRANCH}}`, with every slice branch merged or
   deliberately discarded.
-- Read `{{AGENT_ROOT}}/project.md`, the vision document, and every file under
+- Read `.agents/project.md`, the vision document, and every file under
   `{{DOC_ROOT}}/architecture-notes/`.
 
 ## Step 1 — Verify the POC shows the idea
@@ -68,8 +68,8 @@ document, so the next loop finds it in the chapter it belongs to.
 ## Step 3 — Make the notes complete and honest
 
 This is the payload of the handover. Work through `{{DOC_ROOT}}/architecture-notes/` against the code
-that now exists, applying `{{AGENT_ROOT}}/rules/architecture-notes.md` and
-`{{AGENT_ROOT}}/rules/architecture-doc-ids.md`:
+that now exists, applying `.agents/rules/architecture-notes.md` and
+`.agents/rules/architecture-doc-ids.md`:
 
 - [ ] Every shortcut still in the code has a technical-debt entry saying what undoing it would take.
 - [ ] Every deleted shortcut's entry is marked resolved rather than removed.

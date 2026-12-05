@@ -7,7 +7,7 @@ description:
 # Slice Plan
 
 Turn the next capability in the vision document into one **demonstrable slice**, recorded in
-`{{AGENT_ROOT}}/context/current-slice.md` so `slice-build` can implement it without re-deriving intent.
+`.agents/context/current-slice.md` so `slice-build` can implement it without re-deriving intent.
 
 **A slice is a demo, not a layer.** It runs end to end and produces something the developer can watch
 happen. "Build the data model" is not a slice; "drop a PDF on the page and see three extracted fields"
@@ -30,7 +30,7 @@ This skill stops when the plan is written and confirmed.
 
 ## Step 0 — Load the context
 
-- Read `{{AGENT_ROOT}}/project.md`: the vision document path, the trunk branch, the scratch directory,
+- Read `.agents/project.md`: the vision document path, the trunk branch, the scratch directory,
   and the commands that build and run the project.
 - Read the vision document: the ranked **Capabilities**, **What success looks like**, **Non-goals**,
   **Open bets**, and **Constraints**.
@@ -43,7 +43,7 @@ vision nobody confirmed demonstrates nothing.
 
 ## Step 1 — Check that nothing is in flight
 
-Read `{{AGENT_ROOT}}/context/current-slice.md`:
+Read `.agents/context/current-slice.md`:
 
 - **The skeleton** → nothing is in flight; continue.
 - **A slice with unfinished build-plan steps** → stop. Offer to resume it with `slice-build`, or to
@@ -79,7 +79,7 @@ technical-debt entry when the slice ships.
 ## Step 4 — Write the slice into the working memory
 
 **This is the first action of the slice, before any code is proposed.** Propose a change that fills
-`{{AGENT_ROOT}}/context/current-slice.md`:
+`.agents/context/current-slice.md`:
 
 | Section | Holds |
 |---|---|
@@ -96,7 +96,7 @@ the file beats a polished plan in the conversation, because only the file surviv
 ## Step 5 — Record the decisions the plan already takes
 
 A plan settles things: a language, a framework, a storage approach, where a boundary runs. Write each
-one into `{{DOC_ROOT}}/architecture-notes/` now, exactly as `{{AGENT_ROOT}}/rules/architecture-notes.md`
+one into `{{DOC_ROOT}}/architecture-notes/` now, exactly as `.agents/rules/architecture-notes.md`
 prescribes — a decision entry with its status and this slice's name, a newly discovered hard limit as a
 constraint. The reason for a choice is never clearer than in the moment it is made.
 

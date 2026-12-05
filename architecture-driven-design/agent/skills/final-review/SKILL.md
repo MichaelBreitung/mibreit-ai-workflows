@@ -22,7 +22,7 @@ Use this skill when the user asks to:
 - **Review, don't implement.** The output is an assessment, not code. Do not propose a code change to fix things you find — surface them instead (see Step 6). The developer decides what to act on.
 - **Read the docs before judging.** `{{DOC_ROOT}}` is the single source of truth for intended design, quality goals, and contracts. A change that "works" but violates documented design intent is still a finding.
 - **Ground every finding.** Cite the exact file, function, and — where relevant — the doc section or acceptance criterion it relates to. No vague, generic remarks.
-- **Do not read the working memory.** `{{AGENT_ROOT}}/context/current-feature.md` holds the implementing agent's build plan, open questions, and provisional decisions. Reading it imports the author's intent and defeats the independence this review exists to provide. Your inputs are the ticket, the diff, `{{DOC_ROOT}}`, and the final code — nothing else. It should already be cleared by the time you review: grep the diff file from Step 2 for `{{AGENT_ROOT}}/context/`, and if the branch changed anything there, report it as a **Blocker** ("Reconcile incomplete — working memory not promoted and cleared") without reading the contents.
+- **Do not read the working memory.** `.agents/context/current-feature.md` holds the implementing agent's build plan, open questions, and provisional decisions. Reading it imports the author's intent and defeats the independence this review exists to provide. Your inputs are the ticket, the diff, `{{DOC_ROOT}}`, and the final code — nothing else. It should already be cleared by the time you review: grep the diff file from Step 2 for `.agents/context/`, and if the branch changed anything there, report it as a **Blocker** ("Reconcile incomplete — working memory not promoted and cleared") without reading the contents.
 - **Ask the developer — they are the fastest tool you have.** They know why the branch looks the way it does, which parts matter, and what was deliberate. One answered question replaces a dozen searches. This review is a conversation, not a solo excavation: a review that takes an hour of silent grepping is a *worse* review than one that takes ten minutes and asks four questions, because the searching crowds out the actual judging. When the diff and the docs don't settle something, ask.
 - **One diff, then no more git.** Step 2 writes the full diff to a file. That file, plus the final state of the files on the branch, is your complete view of the change — it is deliberately produced once, up front, so you never have to reconstruct anything. After Step 2, run **no** further git commands: no `log`, `blame`, `show`, `stash`, no second `diff`, not even a `diff` narrowed to one path. Anything you would go to git for is either already in the diff file (grep it) or a question for the developer. Re-invoking git is the main way this review degenerates into a slow, disoriented crawl.
 - **Review the net change, not the history.** Judge the branch by its cumulative diff against `{{TRUNK_BRANCH}}` plus the final code state — never walk the branch commit-by-commit. Intermediate commits (work-in-progress, reverts, fixups) are noise for this review and will distract you; only what ends up merged matters. Your four inputs are: the ticket, the full diff, the architecture documentation, and the final code on the branch — that is enough.
@@ -33,7 +33,7 @@ Use this skill when the user asks to:
 
 Obtain the ticket the branch is supposed to fulfil, the same way `ticket-solve` does:
 - If the developer pasted the ticket description into the prompt, use that.
-- Otherwise, if given a ticket id, fetch it with the command from the **Fetch** section of the ticket system profile that `{{AGENT_ROOT}}/project.md` names as `{{TICKET_PROFILE}}`.
+- Otherwise, if given a ticket id, fetch it with the command from the **Fetch** section of the ticket system profile that `.agents/project.md` names as `{{TICKET_PROFILE}}`.
 
 If the fetch fails or the id is unknown, tell the user and ask them to paste the ticket instead of failing silently.
 
@@ -55,7 +55,7 @@ git diff {{TRUNK_BRANCH}}...HEAD > {{SCRATCH_DIR}}/<TICKET-ID>-diff.txt
 
 (If there is no ticket id, use a stable fallback like `{{SCRATCH_DIR}}/final-review-diff.txt`.) Then read and navigate the diff file with the file-reading and text-search tools — page through it with offset/limit and grep it for specific files or symbols — instead of relying on terminal output.
 
-(Three-dot compares the branch against its merge base with `{{TRUNK_BRANCH}}`, i.e. only what this branch introduced — the single cumulative change, not a series of commits.) Do not inspect individual commits (`git log`, per-commit diffs); they only distract from the net result. If `{{TRUNK_BRANCH}}` is stale locally, note that the review reflects the local state. Build a mental map of the changed files and group them by component, using the documentation map in `{{AGENT_ROOT}}/project.md` as the component breakdown. Where the diff alone doesn't give enough context, open the **final** version of the file on the branch to see the change in place.
+(Three-dot compares the branch against its merge base with `{{TRUNK_BRANCH}}`, i.e. only what this branch introduced — the single cumulative change, not a series of commits.) Do not inspect individual commits (`git log`, per-commit diffs); they only distract from the net result. If `{{TRUNK_BRANCH}}` is stale locally, note that the review reflects the local state. Build a mental map of the changed files and group them by component, using the documentation map in `.agents/project.md` as the component breakdown. Where the diff alone doesn't give enough context, open the **final** version of the file on the branch to see the change in place.
 
 **These are the last git commands of the review.** With the diff file written, git is done: from here on, the diff file, the final files on the branch, `{{DOC_ROOT}}`, and the developer are your only sources. Navigate the diff with offset/limit paging and grep *on the diff file itself* — that is how you find "what happened to file X" or "where is symbol Y touched", not by asking git again.
 
@@ -74,7 +74,7 @@ Then keep asking throughout the review, with a hard budget: **if two searches ha
 
 ### Step 3 — Read the relevant architecture docs
 
-For each component touched by the diff, read the matching document from the documentation map in `{{AGENT_ROOT}}/project.md` so you know the intended design and its contracts before you judge the code. The map says which file in `{{DOC_ROOT}}` covers which component: start with the system-level document for quality goals and cross-cutting concerns, then read the component-level documents for the areas the diff touches.
+For each component touched by the diff, read the matching document from the documentation map in `.agents/project.md` so you know the intended design and its contracts before you judge the code. The map says which file in `{{DOC_ROOT}}` covers which component: start with the system-level document for quality goals and cross-cutting concerns, then read the component-level documents for the areas the diff touches.
 
 Note the documented quality goals, public interfaces, and any recorded design decisions that the changed areas are bound by.
 
@@ -94,7 +94,7 @@ For each meaningful change, ask yourself:
 
 **Soundness & room for improvement**
 - Is the implementation correct and robust — edge cases, error handling, concurrency, resource cleanup, input validation?
-- Does it follow the coding rules in `{{AGENT_ROOT}}/{{GUIDELINES_FILE}}` and any repo-specific rules in `{{AGENT_ROOT}}/project.md`?
+- Does it follow the coding rules in `.agents/AGENTS.md` and any repo-specific rules in `.agents/project.md`?
 - Is there a clearly simpler, safer, or more consistent approach that fits the existing patterns better? Distinguish "must fix" from "could improve".
 
 **Doc & README reconciliation**

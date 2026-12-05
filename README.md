@@ -40,7 +40,7 @@ common/
 └── agent/                 the workflow's own payload
     ├── project.md         repo-specific answers, filled in during onboarding
     ├── workflow.json      names the workflow, so the installer can tell a refresh from a switch
-    ├── guidelines/        the main agent instructions
+    ├── AGENTS.md          the main agent instructions
     ├── rules/             conventions only this workflow's skills need
     ├── skills/            one folder per step of the loop (e.g. onboarding, ticket-solve)
     └── ticket-systems/    ticket-backed workflows only — one profile per backend, exactly one stays
@@ -55,15 +55,14 @@ tooling) stays at the workflow's root.
 ## Using a workflow in your project
 
 1. Clone this repository.
-2. Run the onboarding script against your target repository, picking the agent you use:
+2. Run the onboarding script against your target repository:
 
    ```bash
-   ./utils/onboard/onboarding.sh -a <copilot, claude, codex> -w <ADD, IDD> /path/to/your/repo
+   ./utils/onboard/onboarding.sh -w <ADD, IDD> /path/to/your/repo
    ```
 
-   This first pass only wires up the agent-specific layout (e.g. `.github/` + `copilot-instructions.md`,
-   `.claude/` + `CLAUDE.md`, or `.agents/` + `AGENTS.md`) — it has no dependencies of its own. Claude
-   and Codex also get a repo-root pointer for agents that read only the repository root.
+   This first pass installs one canonical payload into `.agents/` and creates the compatibility
+   compatibility entries agents need. It has no dependencies of its own.
 3. Start a **new** agent session inside your target repository and run the workflow's `onboarding`
    skill. This second pass reads your codebase, asks the questions the first pass couldn't answer
    (documentation layout, trunk branch, ticket system, etc.), and fills in the repo-specific
@@ -76,28 +75,29 @@ workflow's own `README.md` for the full skill list and loop.
 
 ### Agents and payload layout
 
-| Agent | Agent root | Guidelines file | Repo-root pointer |
-|---|---|---|---|
-| `copilot` | `.github/` | `copilot-instructions.md` | — |
-| `claude` | `.claude/` | `CLAUDE.md` | `CLAUDE.md` |
-| `codex` | `.agents/` | `AGENTS.md` | `AGENTS.md` |
+| Agent | Discovers through |
+|---|---|
+| `copilot` | `.github/copilot-instructions.md` → `.agents/AGENTS.md` |
+| `claude` | `CLAUDE.md` → `.agents/AGENTS.md` |
+| `codex` | `AGENTS.md` → `.agents/AGENTS.md` |
 
-Skills are discovered by a fixed path (`<agent root>/skills/<name>/SKILL.md`), which is why the
-payload is copied into the agent's own folder instead of being referenced from a shared location. For
-agents without native skill support, the skills table in the guidelines file lets the agent open a
-`SKILL.md` as a plain file.
+Skills are discovered under `.agents/skills/<name>/SKILL.md`. For agents without native skill
+support, the skills table in `AGENTS.md` lets the agent open a `SKILL.md` as a plain file.
 
-**Open point:** unlike `.agents/` or `.claude/`, `.github/` is commonly shared with unrelated GitHub
-config. The installer only adds or overwrites files the payload ships, so it never touches unrelated
-`.github/` content — but the agent payload (`project.md`, `rules/`, `skills/`, workflow-specific
-  folders, and helper scripts) lives alongside whatever else is already there. Codex also gets a
-  root `AGENTS.md` pointer as a compatibility fallback.
+`.github/` may also contain unrelated GitHub config. The installer only adds the missing
+`copilot-instructions.md` compatibility entry and never touches any other file there. The installer
+prefers symlinks. When the target filesystem does not support them, it writes pointer files containing
+`Read .agents/AGENTS.md.` — the agent follows that one extra hop to the canonical instructions. This
+supports Linux dev containers with Windows-mounted repositories whose mount does not allow symlinks.
+
+**Open point:** the pointer-file fallback is implemented and accepted by the installer, but it has not
+yet been verified on a Windows mount without symlink support.
 
 **Invariant:** `utils/onboard/onboarding.sh` copies `common/agent/**` and `<workflow>/agent/**`, and
 nothing else. A new file that should reach target repositories goes under one of those two; tooling
 and documentation for maintaining the workflow stay under `utils/`, `doc/`, or the workflow root. A
 file belongs in `common/agent/` when it names no workflow and no workflow-specific skill and needs
-nothing beyond `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`, and `project.md`; otherwise it stays in the
+nothing beyond the canonical `.agents/` layout and `project.md`; otherwise it stays in the
 workflow's `agent/`.
 
 ### Rules and ticket systems
@@ -121,7 +121,7 @@ onboarded, pull the latest changes here and re-run the same installer command:
 
 ```bash
 git pull
-./utils/onboard/onboarding.sh -w ADD -a copilot /path/to/your/repo
+./utils/onboard/onboarding.sh -w ADD /path/to/your/repo
 ```
 
 The installer diffs the payload against what's installed, shows exactly which files would change,
@@ -135,8 +135,9 @@ repo-specific answers are never overwritten:
 - If the repository was already onboarded, the installer announces and confirms removal of
   inactive ticket-system profiles, then re-resolves the repository-specific tokens. A refresh
   never requires re-running the interview.
-- A file the target repo hand-authored (like an existing `AGENTS.md`/`CLAUDE.md` pointer) is left
-  untouched.
+- Existing compatibility entries are left unchanged when they are the expected symlink or the exact
+  `Read .agents/AGENTS.md.` pointer. A hand-authored file at any compatibility path is refused rather
+  than overwritten.
 
 ## Switching a repository to another workflow
 
@@ -146,16 +147,16 @@ its POC works. Each workflow ships `agent/workflow.json`, so the installer recog
 asks first:
 
 ```bash
-./utils/onboard/onboarding.sh -w ADD -a copilot /path/to/your/repo
-# .github/ follows the 'idea-driven-design' workflow, not 'architecture-driven-design'.
+./utils/onboard/onboarding.sh -w ADD /path/to/your/repo
+# .agents/ follows the 'idea-driven-design' workflow, not 'architecture-driven-design'.
 # switch to 'architecture-driven-design'? [y/N]:
 ```
 
-**Switch with the same agent you installed with.** The workflow a repository follows is recorded in its
-agent root, so that is where the installer looks. Picking another agent (`-a claude` for a repository
-that has `.github/`) is not a switch — it would add a second instruction set, with nothing to say which
-one the agent follows. The installer stops in that case and asks you to install into the existing root
-instead, or to delete it first.
+The workflow a repository follows is recorded in `.agents/workflow.json`, so there is no agent choice
+and no possibility of installing a second instruction set. The installer refuses an old agent-specific
+installation (`.github/` or `.claude/` carrying a workflow identity) instead of migrating it. There
+is no automatic migration: copy `project.md`, `token-mapping.json`, and working memory into `.agents/`
+manually before installing.
 
 Confirming replaces the agent root completely: it is backed up as `<agent root>.bak.<timestamp>`, then
 written from scratch. The previous workflow's skills, `project.md`, resolved tokens and working memory
@@ -176,7 +177,7 @@ as the architecture notes an idea-driven POC accumulates) is exactly what the ne
 3. The shared installer copies `common/agent/**` first and the workflow's own `agent/**` on top, so the
    new workflow ships the shared skills and rules as well. Put a file in
    `common/agent/` when it names no workflow and no workflow-specific skill and needs nothing beyond
-   `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}`, and `project.md`; keep it under `<workflow>/agent/`
+   the canonical `.agents/` layout and `project.md`; keep it under `<workflow>/agent/`
    otherwise.
 4. Use the `{{NAME}}` placeholder convention for anything that needs repo-specific substitution,
    and resolve those tokens deterministically (see `architecture-driven-design/agent/resolve-tokens.sh`
@@ -187,7 +188,7 @@ as the architecture notes an idea-driven POC accumulates) is exactly what the ne
 ## Installing it into a repository
 
 ```bash
-./utils/onboard/onboarding.sh -a copilot /path/to/repo    # or: claude, codex
+./utils/onboard/onboarding.sh /path/to/repo
 ```
 
 Then, in a **new** agent session inside the target repository, run the `onboarding` skill.
@@ -200,7 +201,7 @@ Onboarding is two passes because the two halves need different things:
 
 | Pass | Who | Resolves | Why |
 |---|---|---|---|
-| 1 | `utils/onboard/onboarding.sh` | `{{AGENT_ROOT}}`, `{{GUIDELINES_FILE}}` | Agent layout — known from the `-a` flag alone |
+| 1 | `utils/onboard/onboarding.sh` | none | The canonical `.agents/` layout is fixed |
 | 2 | `onboarding` skill, then `resolve-tokens.sh` | `{{DOC_ROOT}}`, `{{TRUNK_BRANCH}}`, `{{SCRATCH_DIR}}`, `project.md` | Needs the codebase read and the developer's intent — but the substitution itself is mechanical, so it stays reproducible on every later refresh |
 
 The skill builds `token-mapping.json` once, per repository, then runs
@@ -237,12 +238,10 @@ On a refresh:
 - **Announced, not refused:** uncommitted changes in the agent root. They are listed with the rest of
   the consequences before the prompt, and the backup is then their only copy — there is no flag that
   skips the prompt.
-- **Refused:** a target repository that already has a *different* agent root (`.github/`, `.claude/`
-  or `.agents/`). A repository follows one workflow in one agent root, so the installer stops and says
-  to install into that root instead (`-a`), or to delete it first. Switching workflows happens *within*
-  one agent root — installing for another agent is not a switch, it is a second instruction set.
-- **Left alone:** an existing repo-root `AGENTS.md` / `CLAUDE.md`. The pointer file is only created
-  when absent, since that file is often hand-written.
+- **Refused:** an old agent-specific installation or a hand-written compatibility entry. A repository
+  follows one canonical payload in `.agents/`.
+- **Left alone:** unrelated `.github/` content and compatibility entries that are either the expected
+  symlink or the exact pointer file.
 
 Re-run the installer any time to pull generic updates into a repository; the repo-specific answers
 survive. If `token-mapping.json` already exists, the installer re-runs `resolve-tokens.sh` to reapply the tokens. Without
@@ -250,16 +249,14 @@ survive. If `token-mapping.json` already exists, the installer re-runs `resolve-
 
 ## Agents
 
-| Agent | Agent root | Guidelines file | Repo-root pointer |
-|---|---|---|---|
-| `copilot` | `.github/` | `copilot-instructions.md` | — |
-| `claude` | `.claude/` | `CLAUDE.md` | `CLAUDE.md` |
-| `codex` | `.agents/` | `AGENTS.md` | `AGENTS.md` |
+| Agent | Discovers through |
+|---|---|
+| `copilot` | `.github/copilot-instructions.md` → `.agents/AGENTS.md` |
+| `claude` | `CLAUDE.md` → `.agents/AGENTS.md` |
+| `codex` | `AGENTS.md` → `.agents/AGENTS.md` |
 
-Skills are discovered by a hardcoded path (`<agent root>/skills/<name>/SKILL.md`), which is why the
-payload is copied into the agent's own folder instead of being referenced from a shared location. For
-agents without native skill support, the skills table in the guidelines file lets the agent open a
-`SKILL.md` as a plain file.
+Skills are discovered by a fixed path under `.agents/`. For agents without native skill support, the
+skills table in `AGENTS.md` lets the agent open a `SKILL.md` as a plain file.
 
-Adding an agent means adding one branch to the layout `case` in
-`utils/onboard/onboarding.sh` — no payload change.
+Adding an agent means documenting its compatibility path and, when needed, creating one more entry in
+`utils/onboard/lib/agent_compatibility_entry.sh` — no payload change.

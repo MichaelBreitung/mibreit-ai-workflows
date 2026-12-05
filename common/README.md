@@ -9,8 +9,8 @@ this file is for maintainers of this repository.
 Put a file in `common/agent/` when it
 
 - names no workflow and no workflow-specific skill, and
-- depends only on what every workflow provides: the pass-1 tokens `{{AGENT_ROOT}}` and
-  `{{GUIDELINES_FILE}}`, resolved by the shared installer, plus `{{AGENT_ROOT}}/project.md`.
+- uses the fixed canonical root `.agents/` and its `AGENTS.md` guidelines file, plus
+  `.agents/project.md`.
 
 Keep it under `<workflow>/agent/` when it leans on that workflow's loop, on one of its skills, or on a
 token only its `resolve-tokens.sh` resolves.
